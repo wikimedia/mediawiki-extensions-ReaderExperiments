@@ -74,13 +74,6 @@
 				"TestKitchen.ExperimentManager"
 			]
 		},
-		"MinervaCompactLeadHooks": {
-			"class": "MediaWiki\\Extension\\ReaderExperiments\\Experiments\\MinervaCompactLead\\Hooks",
-			"optional_services": [
-				"TestKitchen.ExperimentManager",
-				"MobileFrontend.Context"
-			]
-		},
 		"MinervaTocHooks": {
 			"class": "MediaWiki\\Extension\\ReaderExperiments\\Experiments\\MinervaToc\\Hooks",
 			"optional_services": [
@@ -161,8 +154,7 @@
 			"ReadAloudHooks",
 			"SemanticSearchHooks",
 			"ShareHighlightHooks",
-			"StickyHeadersHooks",
-			"MinervaCompactLeadHooks"
+			"StickyHeadersHooks"
 		],
 		"CirrusSearchProfileService": [
 			"SemanticSearchCirrusSearchHooks"
@@ -718,19 +710,6 @@
 				"readerexperiments-preferredsources-dialog-body",
 				"readerexperiments-preferredsources-dialog-action",
 				"readerexperiments-preferredsources-dialog-dismiss"
-			]
-		},
-		"ext.readerExperiments/minervaCompactLead": {
-			"localBasePath": "resources/experiments/minervaCompactLead",
-			"remoteExtPath": "ReaderExperiments/resources/experiments/minervaCompactLead",
-			"packageFiles": [
-				"instrumentation.js",
-				"sessionTracker.js"
-			],
-			"dependencies": [
-				"skins.minerva.scripts",
-				"mediawiki.storage",
-				"ext.testKitchen"
 			]
 		},
 		"ext.readerExperiments/readAloud": {
