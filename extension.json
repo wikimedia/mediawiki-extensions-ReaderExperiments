@@ -718,6 +718,7 @@
 			"packageFiles": [
 				"init.js",
 				"App.vue",
+				"components/AudioSet.vue",
 				"components/PlaybackToolbar.vue",
 				"components/PlaybackSpeed.vue",
 				{

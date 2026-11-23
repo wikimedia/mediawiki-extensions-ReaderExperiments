@@ -42,12 +42,13 @@
 		</template>
 		<p>{{ $i18n( 'readerexperiments-readaloud-description' ).text() }}</p>
 	</cdx-popover>
-	<audio
+	<audio-set
 		v-if="audioSet.length > 0"
 		ref="audioPlayer"
 		autoplay
-		preload
-		:src="audioSet[ 0 ]"
+		preload="auto"
+		:src="audioSet"
+		@durationchange="onDurationChange"
 		@timeupdate="onTimeUpdate"
 		@play="onPlay"
 		@pause="onPause"
@@ -57,7 +58,7 @@
 		@loadstart="onLoadStart"
 		@waiting="onWaiting"
 		@playing="onPlaying"
-	></audio>
+	></audio-set>
 	<teleport :to="teleportTarget">
 		<playback-toolbar
 			v-show="isVisible"
@@ -83,12 +84,13 @@ const { CdxButton, CdxIcon, CdxPopover } = require( '@wikimedia/codex' );
 const { cdxIconVolumeUp, cdxIconClose } = require( './readAloudIcons.json' );
 const SEEN_KEY = 'mw.readerExperiments.readAloud.coachMarkSeen';
 const SEEK_OFFSET_SECONDS = 30;
+const AudioSet = require( './components/AudioSet.vue' );
 const PlaybackToolbar = require( './components/PlaybackToolbar.vue' );
 
 // @vue/component
 module.exports = exports = defineComponent( {
 	name: 'ReadAloud',
-	components: { CdxButton, CdxIcon, CdxPopover, PlaybackToolbar },
+	components: { CdxButton, CdxIcon, CdxPopover, AudioSet, PlaybackToolbar },
 	props: {
 		ttsBaseUri: {
 			type: String,
@@ -112,6 +114,10 @@ module.exports = exports = defineComponent( {
 		const audioSet = computed( () => ( manifest.value && manifest.value.sections || [] ).map( ( section ) => props.ttsBaseUri + section.audio.key ) );
 		const teleportTarget = inject( 'CdxTeleportTarget' );
 
+		function onDurationChange() {
+			duration.value = audioPlayer.value && audioPlayer.value.duration || 0;
+		}
+
 		function onTimeUpdate() {
 			currentTime.value = audioPlayer.value && audioPlayer.value.currentTime || 0;
 		}
@@ -130,14 +136,11 @@ module.exports = exports = defineComponent( {
 
 		function onProgress() {
 			if ( audioPlayer.value && audioPlayer.value.buffered.length ) {
-				buffered.value = audioPlayer.value.buffered.end(
-					audioPlayer.value.buffered.length - 1
-				);
+				buffered.value = audioPlayer.value.buffered.end( 0 );
 			}
 		}
 
 		function onCanPlay() {
-			duration.value = audioPlayer.value && audioPlayer.value.duration || 0;
 			isLoading.value = false;
 		}
 
@@ -281,6 +284,7 @@ module.exports = exports = defineComponent( {
 			duration,
 			isVisible,
 			audioSet,
+			onDurationChange,
 			onTimeUpdate,
 			onPlay,
 			onPause,

@@ -17,6 +17,7 @@ describe( 'Read aloud entry point', () => {
 			return frameId;
 		} );
 		jest.spyOn( window, 'cancelAnimationFrame' ).mockImplementation( ( id ) => frames.delete( id ) );
+		jest.spyOn( window.HTMLMediaElement.prototype, 'pause' ).mockImplementation( () => {} );
 		const storage = new Map();
 		// Core's createMwApp provides the teleport target, which the toolbar renders into.
 		teleportTarget = document.createElement( 'div' );
@@ -123,15 +124,15 @@ describe( 'Read aloud entry point', () => {
 		expect( seekButtons().every( ( button ) => button.disabled ) ).toBe( true );
 		expect( spinner() ).not.toBeNull();
 
-		await wrapper.get( 'audio' ).trigger( 'canplay' );
+		await wrapper.vm.audioPlayer.$emit( 'canplay' );
 		expect( seekButtons().every( ( button ) => !button.disabled ) ).toBe( true );
 		expect( spinner() ).toBeNull();
 
-		await wrapper.get( 'audio' ).trigger( 'waiting' );
+		await wrapper.vm.audioPlayer.$emit( 'waiting' );
 		expect( seekButtons().every( ( button ) => button.disabled ) ).toBe( true );
 		expect( spinner() ).not.toBeNull();
 
-		await wrapper.get( 'audio' ).trigger( 'playing' );
+		await wrapper.vm.audioPlayer.$emit( 'playing' );
 		expect( spinner() ).toBeNull();
 	} );
 } );
