@@ -1,4 +1,4 @@
-const { mount } = require( '@vue/test-utils' );
+const { mount, flushPromises } = require( '@vue/test-utils' );
 const { nextTick } = require( 'vue' );
 const { CdxPopover } = require( '@wikimedia/codex' );
 
@@ -27,6 +27,7 @@ describe( 'Read aloud entry point', () => {
 			set: jest.fn( ( key, value ) => storage.set( key, value ) )
 		};
 		global.fetch = ( path ) => Promise.resolve( {
+			ok: true,
 			// eslint-disable-next-line security/detect-non-literal-require
 			json: () => Promise.resolve( require( path ) )
 		} );
@@ -48,7 +49,8 @@ describe( 'Read aloud entry point', () => {
 		wrapper = mount( App, {
 			props: {
 				ttsBaseUri: './files/readAloud/tts-v2/',
-				manifestPath: 'manifest.json'
+				manifestPath: 'manifest.json',
+				audioArticlesUrl: ''
 			},
 			attachTo: document.body,
 			global: { provide: { CdxTeleportTarget: teleportTarget } }
@@ -109,6 +111,51 @@ describe( 'Read aloud entry point', () => {
 		expect( mw.hook ).toHaveBeenCalledWith( 'ext.readerExperiments.readAloud.start' );
 		expect( mw.hook().fire ).toHaveBeenCalled();
 		expect( wrapper.findComponent( CdxPopover ).props( 'open' ) ).toBe( false );
+	} );
+
+	test( 'speaker closes and reopens the player', async () => {
+		await render();
+		const speaker = wrapper.get( 'button' );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( wrapper.vm.isVisible ).toBe( true );
+		await speaker.trigger( 'click' );
+		expect( wrapper.vm.isVisible ).toBe( false );
+		expect( wrapper.vm.audioSet ).toEqual( [] );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( wrapper.vm.isVisible ).toBe( true );
+	} );
+
+	test( 'speaker toggles the unavailable dialog', async () => {
+		await render();
+		await wrapper.setProps( { manifestPath: null } );
+		const speaker = wrapper.get( 'button' );
+		await speaker.trigger( 'click' );
+		expect( wrapper.vm.showUnavailable ).toBe( true );
+		await speaker.trigger( 'click' );
+		expect( wrapper.vm.showUnavailable ).toBe( false );
+		await speaker.trigger( 'click' );
+		expect( wrapper.vm.showUnavailable ).toBe( true );
+	} );
+
+	test.each( [ false, true ] )( 'closing ignores a pending load (failure: %s)', async ( fails ) => {
+		let finish;
+		global.fetch = jest.fn( () => new Promise( ( resolve, reject ) => {
+			finish = () => fails ? reject( new Error( 'Failed' ) ) : resolve( {
+				ok: true,
+				json: async () => ( { sections: [ { audio: { key: 'audio.mp3' } } ] } )
+			} );
+		} ) );
+		await render();
+		await wrapper.get( 'button' ).trigger( 'click' );
+		await wrapper.get( 'button' ).trigger( 'click' );
+		finish();
+		await flushPromises();
+		expect( wrapper.vm.isVisible ).toBe( false );
+		expect( wrapper.vm.showUnavailable ).toBe( false );
+		expect( wrapper.vm.audioSet ).toEqual( [] );
+		expect( global.fetch ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	test( 'disables seeking and shows a spinner while the audio is loading', async () => {

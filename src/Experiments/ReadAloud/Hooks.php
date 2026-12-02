@@ -19,9 +19,11 @@
 
 namespace MediaWiki\Extension\ReaderExperiments\Experiments\ReadAloud;
 
+use MediaWiki\Config\Config;
 use MediaWiki\Extension\ReaderExperiments\Common\FeatureFlagExperiment;
 use MediaWiki\Extension\TestKitchen\Sdk\ExperimentManager;
 use MediaWiki\Output\Hook\BeforePageDisplayHook;
+use MediaWiki\WikiMap\WikiMap;
 
 class Hooks implements BeforePageDisplayHook {
 	// TODO: update to official experiment name
@@ -29,6 +31,8 @@ class Hooks implements BeforePageDisplayHook {
 	public const GROUP_NAME = 'treatment';
 
 	public function __construct(
+		private AudioIndex $audioIndex,
+		private Config $config,
 		private ?ExperimentManager $experimentManager = null
 	) {
 	}
@@ -43,6 +47,8 @@ class Hooks implements BeforePageDisplayHook {
 
 		if (
 			!$title ||
+			!$out->isArticle() ||
+			!$out->isRevisionCurrent() ||
 			$title->getNamespace() !== NS_MAIN ||
 			$out->getSkin()->getSkinName() !== 'minerva'
 		) {
@@ -56,6 +62,22 @@ class Hooks implements BeforePageDisplayHook {
 		);
 
 		if ( $experiment->isAssignedGroup( self::GROUP_NAME ) ) {
+			$revisionId = $out->getRevisionId();
+			// Audio is unavailable when the displayed revision is unknown, because
+			// we cannot verify that it matches the text being read.
+			$manifestPath = $revisionId !== null && $revisionId > 0
+				? $this->audioIndex->getManifestPath(
+					WikiMap::getCurrentWikiId(), $title->getArticleID(), $revisionId
+				)
+				: null;
+			// Tell the browser where to find audio and whether this article has up-to-date audio.
+			// Audio availability is cached in the page HTML. New audio becomes available
+			// after the index cache refreshes and the CDN serves an updated page.
+			$out->addJsConfigVars( 'wgReaderExperimentsReadAloud', [
+				'ttsBaseUri' => AudioIndex::BASE_URL,
+				'audioArticlesUrl' => $this->config->get( 'ReaderExperimentsReadAloudAudioArticlesUrl' ),
+				'manifestPath' => $manifestPath,
+			] );
 			$out->addModules( 'ext.readerExperiments/readAloud' );
 		}
 	}

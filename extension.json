@@ -59,6 +59,10 @@
 		"ReaderExperimentsSemanticSearchFeedbackSurvey": {
 			"description": "Whether to enable the qualitative feedback QuickSurvey on Special:SemanticSearch. Requires the QuickSurveys extension.",
 			"value": true
+		},
+		"ReaderExperimentsReadAloudAudioArticlesUrl": {
+			"value": "",
+			"description": "URL of the search or list of articles with audio, used by the read-aloud unavailable-audio CTA."
 		}
 	},
 	"HookHandlers": {
@@ -105,6 +109,10 @@
 			"class": "MediaWiki\\Extension\\ReaderExperiments\\Experiments\\ReadAloud\\Hooks",
 			"optional_services": [
 				"TestKitchen.ExperimentManager"
+			],
+			"services": [
+				"ReaderExperiments.ReadAloud.AudioIndex",
+				"MainConfig"
 			]
 		},
 		"SemanticSearchCirrusSearchHooks": {
@@ -755,7 +763,10 @@
 				"readerexperiments-readaloud-play",
 				"readerexperiments-readaloud-progress",
 				"readerexperiments-readaloud-seek-backward",
-				"readerexperiments-readaloud-speed-button-label"
+				"readerexperiments-readaloud-speed-button-label",
+				"readerexperiments-readaloud-unavailable-title",
+				"readerexperiments-readaloud-unavailable-description",
+				"readerexperiments-readaloud-view-articles"
 			]
 		}
 	},
@@ -786,7 +797,8 @@
 		}
 	],
 	"ServiceWiringFiles": [
-		"src/Experiments/SemanticSearch/ServiceWiring.php"
+		"src/Experiments/SemanticSearch/ServiceWiring.php",
+		"src/Experiments/ReadAloud/ServiceWiring.php"
 	],
 	"manifest_version": 2
 }

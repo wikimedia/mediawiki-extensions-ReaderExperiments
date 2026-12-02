@@ -5,11 +5,17 @@ jest.mock( '../../resources/experiments/readAloud/App.vue', () => ( {} ) );
 describe( 'Read aloud toolbar integration', () => {
 	beforeEach( () => {
 		Vue.createMwApp = jest.fn( () => ( { mount: jest.fn() } ) );
+		mw.config.get.mockImplementation( ( key ) => key === 'wgReaderExperimentsReadAloud' ? {
+			ttsBaseUri: 'https://example.org/audio/',
+			audioArticlesUrl: 'https://example.org/audio-articles',
+			manifestPath: null
+		} : undefined );
 	} );
 
 	afterEach( () => {
 		document.body.innerHTML = '';
 		delete Vue.createMwApp;
+		mw.config.get.mockReset();
 	} );
 
 	function init() {

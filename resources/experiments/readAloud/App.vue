@@ -11,7 +11,7 @@
 	<cdx-popover
 		:anchor="speaker"
 		:open="showCoachMark"
-		class="ext-readerExperiments-readAloud-coachMark"
+		class="ext-readerExperiments-readAloud-coachMark ext-readerExperiments-readAloud-introduction"
 		role="region"
 		aria-labelledby="read-aloud-coach-title"
 		:title="$i18n( 'readerexperiments-readaloud-title' ).text()"
@@ -41,6 +41,30 @@
 			</div>
 		</template>
 		<p>{{ $i18n( 'readerexperiments-readaloud-description' ).text() }}</p>
+	</cdx-popover>
+	<!-- Shown when audio is missing, outdated, or fails to load.
+		The button stays disabled until the audio articles page URL is configured. -->
+	<cdx-popover
+		:anchor="speaker"
+		:open="showUnavailable"
+		class="ext-readerExperiments-readAloud-coachMark ext-readerExperiments-readAloud-unavailable"
+		:title="$i18n( 'readerexperiments-readaloud-unavailable-title' ).text()"
+		:use-close-button="true"
+		:close-button-label="$i18n( 'readerexperiments-readaloud-close' ).text()"
+		placement="bottom-end"
+		@update:open="showUnavailable = $event"
+	>
+		<p>{{ $i18n( 'readerexperiments-readaloud-unavailable-description' ).text() }}</p>
+		<template #footer>
+			<cdx-button
+				action="progressive"
+				weight="primary"
+				:disabled="!audioArticlesUrl"
+				@click="viewAudioArticles"
+			>
+				{{ $i18n( 'readerexperiments-readaloud-view-articles' ).text() }}
+			</cdx-button>
+		</template>
 	</cdx-popover>
 	<audio-set
 		v-if="audioSet.length > 0"
@@ -98,11 +122,16 @@ module.exports = exports = defineComponent( {
 		},
 		manifestPath: {
 			type: String,
+			default: null
+		},
+		audioArticlesUrl: {
+			type: String,
 			required: true
 		}
 	},
 	setup( props ) {
 		const speaker = ref( null );
+		const showUnavailable = ref( false );
 		const audioPlayer = ref( null );
 		const currentTime = ref( 0 );
 		const isPlaying = ref( false );
@@ -111,6 +140,7 @@ module.exports = exports = defineComponent( {
 		const buffered = ref( 0 );
 		const isVisible = ref( false );
 		const manifest = ref( null );
+		let loadId = 0;
 		const audioSet = computed( () => ( manifest.value && manifest.value.sections || [] ).map( ( section ) => props.ttsBaseUri + section.audio.key ) );
 		const teleportTarget = inject( 'CdxTeleportTarget' );
 
@@ -185,6 +215,7 @@ module.exports = exports = defineComponent( {
 		 * and then dismiss the toolbar.
 		 */
 		function onClose() {
+			loadId++;
 			manifest.value = null;
 			currentTime.value = 0;
 			isVisible.value = false;
@@ -221,8 +252,9 @@ module.exports = exports = defineComponent( {
 		 * Load the audio source.
 		 *
 		 * @param {string} manifestPath
+		 * @param {number} requestId
 		 */
-		async function load( manifestPath ) {
+		async function load( manifestPath, requestId ) {
 			currentTime.value = 0;
 			duration.value = 0;
 			buffered.value = 0;
@@ -230,13 +262,19 @@ module.exports = exports = defineComponent( {
 			isLoading.value = true;
 
 			const response = await fetch( props.ttsBaseUri + manifestPath );
-			manifest.value = await response.json();
+			if ( !response.ok ) {
+				throw new Error( 'Unable to load audio manifest' );
+			}
+			const data = await response.json();
+			if ( requestId === loadId ) {
+				manifest.value = data;
+			}
 		}
 
 		const showCoachMark = ref( false );
 		let openingFrame;
 		onMounted( () => {
-			if ( mw.storage.get( SEEN_KEY ) ) {
+			if ( !props.manifestPath || mw.storage.get( SEEN_KEY ) ) {
 				return;
 			}
 			// ResourceLoader applies module styles on an animation frame. Wait for
@@ -262,21 +300,44 @@ module.exports = exports = defineComponent( {
 			speaker.value.$el.focus();
 		}
 
+		function viewAudioArticles() {
+			if ( props.audioArticlesUrl ) {
+				window.location.assign( props.audioArticlesUrl );
+			}
+		}
+
 		async function start() {
 			dismissAndFocus();
+			if ( isVisible.value || showUnavailable.value ) {
+				onClose();
+				showUnavailable.value = false;
+				return;
+			}
+			if ( !props.manifestPath ) {
+				showUnavailable.value = true;
+				return;
+			}
+			showUnavailable.value = false;
 			mw.storage.set( SEEN_KEY, '1' );
 			// Playback (T434890) can subscribe to either entry point here.
 			mw.hook( 'ext.readerExperiments.readAloud.start' ).fire();
 			isVisible.value = true;
+			const requestId = ++loadId;
 
 			try {
-				await load( props.manifestPath );
+				await load( props.manifestPath, requestId );
 			} catch ( e ) {
-				// @todo handle missing audio (IIRC show a link to a list of articles with audio?)
+				if ( requestId !== loadId ) {
+					return;
+				}
+				onClose();
+				showUnavailable.value = true;
 			}
 		}
 
 		return {
+			viewAudioArticles,
+			showUnavailable,
 			audioPlayer,
 			isPlaying,
 			isLoading,

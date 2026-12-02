@@ -113,5 +113,8 @@
 	"readerexperiments-preferredsources-dialog-title": "Keep Wikipedia visible in your Google searches",
 	"readerexperiments-preferredsources-dialog-body": "Prioritize reliable information that has been fact-checked by humans. Choose Wikipedia as a preferred source on Google.",
 	"readerexperiments-preferredsources-dialog-action": "Choose Wikipedia",
-	"readerexperiments-preferredsources-dialog-dismiss": "Don't show again"
+	"readerexperiments-preferredsources-dialog-dismiss": "Don't show again",
+	"readerexperiments-readaloud-unavailable-title": "Audio not available",
+	"readerexperiments-readaloud-unavailable-description": "The audio for this article isn’t available yet. Click below to find more Wikipedia articles with audio.",
+	"readerexperiments-readaloud-view-articles": "View audio articles"
 }
