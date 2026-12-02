@@ -121,7 +121,7 @@ class GetSemanticSearchTest extends MediaWikiUnitTestCase {
 		return $method->invoke( $engine, GetSemanticSearch::TYPE_SEMANTIC, $term, $namespaces );
 	}
 
-	public function provideTerms(): iterable {
+	public static function provideTerms(): iterable {
 		// Namespace searches
 		yield 'multiple namespaces rejected' => [
 			'cat facts', [ NS_MAIN, NS_TALK ], false,

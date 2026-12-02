@@ -11,7 +11,7 @@ use Wikimedia\Parsoid\Utils\DOMUtils;
  * @covers \MediaWiki\Extension\ReaderExperiments\Experiments\SemanticSearch\Utils\DOMWalker::walk
  */
 class DOMWalkerTest extends MediaWikiUnitTestCase {
-	public function provideWalk(): iterable {
+	public static function provideWalk(): iterable {
 		yield [
 			// phpcs:disable Generic.Files.LineLength.TooLong
 			'<span class="searchmatch">Cat</span><span class="searchmatch">Dog</span> is an American animated sitcom created by Peter Hannan for Nickelodeon. It follows the zany hijinks of a <span class="searchmatch">cat</span> and <span class="searchmatch">dog</span> who are inexplicably conjoined...',

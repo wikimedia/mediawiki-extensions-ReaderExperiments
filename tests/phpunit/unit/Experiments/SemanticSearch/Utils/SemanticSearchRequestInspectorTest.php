@@ -19,7 +19,7 @@ class SemanticSearchRequestInspectorTest extends MediaWikiUnitTestCase {
 		$this->inspector = new SemanticSearchRequestInspector();
 	}
 
-	public function provideWordCounts(): iterable {
+	public static function provideWordCounts(): iterable {
 		yield [ '', 0 ];
 		yield [ '   ', 0 ];
 		yield [ 'a', 1 ];
@@ -40,7 +40,7 @@ class SemanticSearchRequestInspectorTest extends MediaWikiUnitTestCase {
 		$this->assertSame( $expected, $this->inspector->wordCount( $term ), $term );
 	}
 
-	public function provideQuestionWords(): iterable {
+	public static function provideQuestionWords(): iterable {
 		yield [ 'how to bake a cake', true ];
 		yield [ 'what is the capital of France', true ];
 		yield [ 'WHY is the sky blue', true ];
@@ -66,7 +66,7 @@ class SemanticSearchRequestInspectorTest extends MediaWikiUnitTestCase {
 
 	private const KEYWORDS = [ 'intitle', 'incategory', 'insource', 'hastemplate', 'filesize', 'linksto', 'morelike' ];
 
-	public function provideAdvancedSyntax(): iterable {
+	public static function provideAdvancedSyntax(): iterable {
 		yield 'natural language query' => [ 'how do I bake a chocolate cake at home', false ];
 		yield 'intitle keyword' => [ 'intitle:London', true ];
 		yield 'insource keyword' => [ 'insource:foo', true ];
@@ -124,7 +124,7 @@ class SemanticSearchRequestInspectorTest extends MediaWikiUnitTestCase {
 	//  hasAdvancedSearchParams
 	// -----------------------------------------------------------------
 
-	public function provideAdvancedSearchParams(): iterable {
+	public static function provideAdvancedSearchParams(): iterable {
 		yield 'empty params' => [ [], false ];
 		yield 'plain params' => [ [ 'search' => 'x', 'uselang' => 'en', 'fulltext' => 'x' ], false ];
 		yield 'profile param' => [ [ 'profile' => 'advanced' ], true ];
@@ -159,7 +159,7 @@ class SemanticSearchRequestInspectorTest extends MediaWikiUnitTestCase {
 		);
 	}
 
-	public function provideNonMainNamespaceNoConfig(): iterable {
+	public static function provideNonMainNamespaceNoConfig(): iterable {
 		yield [ '', false ];
 		yield [ 'how do I bake a chocolate cake at home', false ];
 		yield [ 'User:how do I bake a chocolate cake at home', false ];

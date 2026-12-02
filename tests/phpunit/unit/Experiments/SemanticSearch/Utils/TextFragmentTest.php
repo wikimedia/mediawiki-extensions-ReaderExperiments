@@ -13,7 +13,7 @@ class TextFragmentTest extends MediaWikiUnitTestCase {
 	private const URL = 'https://en.wikipedia.org/wiki/Purr';
 	private const WPROV = '?wprov=sscw1';
 
-	public function provideSnippets(): iterable {
+	public static function provideSnippets(): iterable {
 		// Only the three words at the start and the two at the end have to match,
 		// which leaves the article free to render reference superscripts and the
 		// like through the middle of the passage.
@@ -260,7 +260,7 @@ class TextFragmentTest extends MediaWikiUnitTestCase {
 		$this->assertStringStartsWith( self::URL . self::WPROV . '#', $url );
 	}
 
-	public function provideTextToNormalize(): iterable {
+	public static function provideTextToNormalize(): iterable {
 		yield 'entities are decoded' => [ '&#039;Purr&#039; &amp; more', "'Purr' & more" ];
 		yield 'tags are stripped' => [ 'a <b>bold</b> section', 'a bold section' ];
 		yield 'whitespace is collapsed' => [ "  spread \n over   lines ", 'spread over lines' ];

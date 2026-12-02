@@ -12,7 +12,7 @@ use MediaWikiUnitTestCase;
  * @coversDefaultClass \MediaWiki\Extension\ReaderExperiments\Experiments\SemanticSearch\Utils\Api\ExternalApi
  */
 class ExternalApiTest extends MediaWikiUnitTestCase {
-	public function provideGetRequestUrl(): array {
+	public static function provideGetRequestUrl(): array {
 		return [
 			// conflicting uri information yields error
 			'different protocol' => [
