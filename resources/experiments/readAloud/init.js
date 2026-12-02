@@ -12,8 +12,10 @@ if (
 	container.id = 'ext-readerExperiments-readAloud';
 	// Use Minerva's existing toolbar item layout in both standard and minimal mode.
 	container.className = 'page-actions-menu__list-item';
-	const watch = toolbar.querySelector( '#page-actions-watch' );
-	toolbar.insertBefore( container, watch );
+	const subscribeAction = toolbar.querySelector( '#page-actions-watch' ) ||
+		toolbar.querySelector( '#page-actions-bookmark' );
+
+	toolbar.insertBefore( container, subscribeAction );
 	Vue.createMwApp(
 		App,
 		readAloudConfig

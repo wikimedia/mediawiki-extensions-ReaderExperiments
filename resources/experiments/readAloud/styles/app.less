@@ -50,3 +50,9 @@
 	@cloud-right: radial-gradient( ellipse at 85% 30%, #eef5fa 0%, transparent 55% );
 	background: @cloud-left, @cloud-right, #508fc7;
 }
+
+.ext-readerExperiments-readAloud-action {
+	&:enabled:not( .cdx-toggle-button--toggled-on ) {
+		color: @color-subtle;
+	}
+}

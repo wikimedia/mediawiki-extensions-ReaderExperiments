@@ -1,13 +1,15 @@
 <template>
-	<cdx-button
+	<cdx-toggle-button
 		ref="speaker"
-		weight="quiet"
+		class="ext-readerExperiments-readAloud-action"
+		:model-value="isVisible"
+		quiet
 		size="large"
 		:aria-label="$i18n( 'readerexperiments-readaloud-title' ).text()"
-		@click="start"
+		@update:model-value="toggle"
 	>
 		<cdx-icon :icon="cdxIconVolumeUp"></cdx-icon>
-	</cdx-button>
+	</cdx-toggle-button>
 	<cdx-popover
 		:anchor="speaker"
 		:open="showCoachMark"
@@ -105,7 +107,7 @@
 
 <script>
 const { computed, defineComponent, ref, onMounted, onBeforeUnmount, inject } = require( 'vue' );
-const { CdxButton, CdxIcon, CdxPopover } = require( '@wikimedia/codex' );
+const { CdxButton, CdxToggleButton, CdxIcon, CdxPopover } = require( '@wikimedia/codex' );
 const { cdxIconVolumeUp, cdxIconClose } = require( './readAloudIcons.json' );
 const SEEN_KEY = 'mw.readerExperiments.readAloud.coachMarkSeen';
 const SEEK_OFFSET_SECONDS = 30;
@@ -115,7 +117,7 @@ const PlaybackToolbar = require( './components/PlaybackToolbar.vue' );
 // @vue/component
 module.exports = exports = defineComponent( {
 	name: 'ReadAloud',
-	components: { CdxButton, CdxIcon, CdxPopover, AudioSet, PlaybackToolbar },
+	components: { CdxButton, CdxToggleButton, CdxIcon, CdxPopover, AudioSet, PlaybackToolbar },
 	props: {
 		ttsBaseUri: {
 			type: String,
@@ -337,6 +339,14 @@ module.exports = exports = defineComponent( {
 			}
 		}
 
+		function toggle( isPressed ) {
+			if ( isPressed ) {
+				start();
+			} else {
+				onClose();
+			}
+		}
+
 		return {
 			viewAudioArticles,
 			showUnavailable,
@@ -361,6 +371,7 @@ module.exports = exports = defineComponent( {
 			play,
 			pause,
 			onClose,
+			toggle,
 			seekTo,
 			setPlaybackRate,
 			speaker,

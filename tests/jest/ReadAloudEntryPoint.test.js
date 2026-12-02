@@ -35,14 +35,26 @@ describe( 'Read aloud toolbar integration', () => {
 		expect( Vue.createMwApp ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	test( 'inserts before bookmark when watch is absent', () => {
+		document.body.innerHTML = '<ul class="page-actions-menu__list">' +
+			'<li id="page-actions-bookmark"></li></ul>';
+		init();
+		expect( document.querySelector( 'ul' ).firstElementChild.id )
+			.toBe( 'ext-readerExperiments-readAloud' );
+		expect( Vue.createMwApp ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	test( 'does not mount without the Minerva toolbar', () => {
 		init();
 		expect( Vue.createMwApp ).not.toHaveBeenCalled();
 	} );
 
-	test( 'works when the watch action is absent', () => {
-		document.body.innerHTML = '<ul class="page-actions-menu__list"></ul>';
+	test( 'appends read aloud action to end of toolbar when neither subscribe action is present', () => {
+		document.body.innerHTML = '<ul class="page-actions-menu__list">' +
+			'<li id="page-actions-edit"></li></ul>';
 		init();
+		expect( document.querySelector( 'ul' ).lastElementChild.id )
+			.toBe( 'ext-readerExperiments-readAloud' );
 		expect( Vue.createMwApp ).toHaveBeenCalledTimes( 1 );
 	} );
 } );
