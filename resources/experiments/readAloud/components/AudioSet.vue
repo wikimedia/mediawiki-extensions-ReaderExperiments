@@ -26,6 +26,11 @@ module.exports = exports = defineComponent( {
 			validator: function ( value ) {
 				return [ 'none', 'metadata', 'auto', '' ].includes( value );
 			}
+		},
+		// @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/playbackRate
+		playbackRate: {
+			type: Number,
+			default: 1
 		}
 	},
 	emits: [
@@ -57,7 +62,6 @@ module.exports = exports = defineComponent( {
 			start: ( i ) => cumulativeBuffers[ i ].start,
 			end: ( i ) => cumulativeBuffers[ i ].end }
 		);
-		const playbackRate = ref( 1 );
 
 		function reset() {
 			// Explicitly stop & destroy active audio that may be playing
@@ -127,6 +131,7 @@ module.exports = exports = defineComponent( {
 				// Initialize new audios
 				audios = src.map( ( value ) => {
 					const audio = new Audio();
+					audio.playbackRate = props.playbackRate;
 					// Don't preload all files at once - we'll coordinate that later
 					audio.preload = 'none';
 					audio.src = value;
@@ -187,6 +192,7 @@ module.exports = exports = defineComponent( {
 					// to play-through just fine and the previous file's metadata (duration)
 					// is available
 					if (
+						audios[ i ] &&
 						[ 'none' ].includes( audios[ i ].preload ) &&
 						[ 'metadata', 'auto', '' ].includes( props.preload ) &&
 						canPlayThroughs[ activeAudioIndex ] &&
@@ -200,6 +206,7 @@ module.exports = exports = defineComponent( {
 					// to play-through just fine, so is the previous file, and we are
 					// within a minute of this having to be played
 					if (
+						audios[ i ] &&
 						[ 'none', 'metadata' ].includes( audios[ i ].preload ) &&
 						[ 'auto', '' ].includes( props.preload ) &&
 						canPlayThroughs[ activeAudioIndex ] &&
@@ -283,10 +290,11 @@ module.exports = exports = defineComponent( {
 		);
 
 		watch(
-			playbackRate,
+			() => props.playbackRate,
 			( rate ) => {
 				audios.forEach( ( audio ) => ( audio.playbackRate = rate ) );
-			}
+			},
+			{ immediate: true }
 		);
 
 		function play() {
@@ -303,8 +311,7 @@ module.exports = exports = defineComponent( {
 			pause,
 			currentTime,
 			duration,
-			buffered,
-			playbackRate
+			buffered
 			/* eslint-enable vue/no-unused-properties */
 		};
 	}

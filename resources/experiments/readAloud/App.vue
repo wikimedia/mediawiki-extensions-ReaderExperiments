@@ -72,6 +72,7 @@
 		autoplay
 		preload="auto"
 		:src="audioSet"
+		:playback-rate="playbackRate"
 		@durationchange="onDurationChange"
 		@timeupdate="onTimeUpdate"
 		@play="onPlay"
@@ -133,6 +134,7 @@ module.exports = exports = defineComponent( {
 		const speaker = ref( null );
 		const showUnavailable = ref( false );
 		const audioPlayer = ref( null );
+		const playbackRate = ref( 1 );
 		const currentTime = ref( 0 );
 		const isPlaying = ref( false );
 		const isLoading = ref( true );
@@ -245,7 +247,7 @@ module.exports = exports = defineComponent( {
 				return;
 			}
 
-			audioPlayer.value.playbackRate = rate;
+			playbackRate.value = rate;
 		}
 
 		/**
@@ -339,6 +341,7 @@ module.exports = exports = defineComponent( {
 			viewAudioArticles,
 			showUnavailable,
 			audioPlayer,
+			playbackRate,
 			isPlaying,
 			isLoading,
 			currentTime,
