@@ -4,12 +4,20 @@
 			"Eleassar"
 		]
 	},
-	"readerexperiments-readaloud-description": "Preizkusite našo novo imerzivno izkušnjo branja. Osredotočite se na besedilo, poslušajte besede na glas in se učite brez motenj.",
-	"readerexperiments-readaloud-dismiss": "Opusti uvod v mirno branje",
+	"readerexperiments-imagebrowsing-detail-share": "Deli",
+	"readerexperiments-minerva-toc-edit-button-label": "Uredi",
+	"readerexperiments-readaloud-description": "Preizkusite našo novo zvočno izkušnjo branja. Poslušajte članke v ozadju, da vas bo lahko vaša radovednost vodila kamor koli.",
+	"readerexperiments-readaloud-dismiss": "Opusti uvod v zvočno branje",
 	"readerexperiments-readaloud-loading": "Nalaganje zvoka",
 	"readerexperiments-readaloud-progress": "Napredek zvoka",
 	"readerexperiments-readaloud-seek-backward": "Preskoči nazaj $1 {{PLURAL:$1|sekundo|sekundi|sekunde|sekund}}",
 	"readerexperiments-readaloud-seek-forward": "Preskoči naprej $1 {{PLURAL:$1|sekundo|sekundi|sekunde|sekund}}",
-	"readerexperiments-readaloud-title": "Mirno branje",
-	"readerexperiments-readaloud-try": "Preizkusi mirno branje"
+	"readerexperiments-readaloud-title": "Način zvočne knjige",
+	"readerexperiments-readaloud-try": "Preizkusi način zvočne knjige",
+	"readerexperiments-sharehighlight-toolbar-share": "Deli",
+	"readerexperiments-sharehighlight-dialog-title": "Deli",
+	"readerexperiments-sharehighlight-share": "Deli",
+	"readerexperiments-readaloud-unavailable-title": "Zvok ni na voljo",
+	"readerexperiments-readaloud-unavailable-description": "Zvok za ta članek še ni na voljo. Kliknite spodaj, da poiščete več člankov Wikipedije z zvokom.",
+	"readerexperiments-readaloud-view-articles": "Ogled zvočnih člankov"
 }
