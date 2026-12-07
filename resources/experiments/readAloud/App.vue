@@ -108,13 +108,22 @@
 </template>
 
 <script>
-const { computed, defineComponent, ref, onMounted, onBeforeUnmount, inject } = require( 'vue' );
+const {
+	computed,
+	defineComponent,
+	ref,
+	watch,
+	onMounted,
+	onBeforeUnmount,
+	inject
+} = require( 'vue' );
 const { CdxButton, CdxToggleButton, CdxIcon, CdxPopover } = require( '@wikimedia/codex' );
 const { cdxIconVolumeUp, cdxIconClose } = require( './readAloudIcons.json' );
 const SEEN_KEY = 'mw.readerExperiments.readAloud.coachMarkSeen';
 const SEEK_OFFSET_SECONDS = 30;
 const AudioSet = require( './components/AudioSet.vue' );
 const PlaybackToolbar = require( './components/PlaybackToolbar.vue' );
+const { createWordHighlighter } = require( './wordHighlighter.js' );
 
 // @vue/component
 module.exports = exports = defineComponent( {
@@ -155,6 +164,42 @@ module.exports = exports = defineComponent( {
 			return section && section.title || '';
 		} );
 		const teleportTarget = inject( 'CdxTeleportTarget' );
+		let wordHighlighter = null;
+
+		function destroyWordHighlighter() {
+			if ( wordHighlighter ) {
+				wordHighlighter.destroy();
+				wordHighlighter = null;
+			}
+		}
+
+		/**
+		 * Highlight the spoken words of the article.
+		 *
+		 * @param {Object[]} sections Sections of the TTS manifest.
+		 */
+		function createHighlighterForSections( sections ) {
+			destroyWordHighlighter();
+			wordHighlighter = createWordHighlighter( {
+				ttsBaseUri: props.ttsBaseUri,
+				sections,
+				contentRoot: document.querySelector( '#mw-content-text .mw-parser-output' ),
+				getPosition: () => audioPlayer.value && audioPlayer.value.getSectionPosition()
+			} );
+		}
+
+		// Update the highlight on every frame only while the audio plays.
+		watch( isPlaying, ( playing ) => {
+			if ( !wordHighlighter ) {
+				return;
+			}
+			if ( playing ) {
+				wordHighlighter.start();
+			} else {
+				wordHighlighter.stop();
+				wordHighlighter.update();
+			}
+		} );
 
 		function onDurationChange() {
 			duration.value = audioPlayer.value && audioPlayer.value.duration || 0;
@@ -162,6 +207,10 @@ module.exports = exports = defineComponent( {
 
 		function onTimeUpdate() {
 			currentTime.value = audioPlayer.value && audioPlayer.value.currentTime || 0;
+			// Also update the highlight when the reader seeks while the audio is paused.
+			if ( wordHighlighter ) {
+				wordHighlighter.update();
+			}
 		}
 
 		function onPlay() {
@@ -232,6 +281,7 @@ module.exports = exports = defineComponent( {
 		 */
 		function onClose() {
 			loadId++;
+			destroyWordHighlighter();
 			manifest.value = null;
 			currentTime.value = 0;
 			isVisible.value = false;
@@ -285,6 +335,7 @@ module.exports = exports = defineComponent( {
 			const data = await response.json();
 			if ( requestId === loadId ) {
 				manifest.value = data;
+				createHighlighterForSections( data.sections || [] );
 			}
 		}
 
@@ -303,7 +354,10 @@ module.exports = exports = defineComponent( {
 				} );
 			} );
 		} );
-		onBeforeUnmount( () => cancelAnimationFrame( openingFrame ) );
+		onBeforeUnmount( () => {
+			cancelAnimationFrame( openingFrame );
+			destroyWordHighlighter();
+		} );
 
 		function dismiss() {
 			cancelAnimationFrame( openingFrame );

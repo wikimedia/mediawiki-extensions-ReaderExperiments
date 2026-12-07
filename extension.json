@@ -727,6 +727,11 @@
 				"init.js",
 				"App.vue",
 				"components/AudioSet.vue",
+				"captions.js",
+				"unspokenContent.js",
+				"textAlignment.js",
+				"articleSections.js",
+				"wordHighlighter.js",
 				"components/PlaybackToolbar.vue",
 				"components/PlaybackSpeed.vue",
 				{

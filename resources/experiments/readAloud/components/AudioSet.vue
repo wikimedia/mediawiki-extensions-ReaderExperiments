@@ -315,10 +315,28 @@ module.exports = exports = defineComponent( {
 			audios[ activeAudioIndex ].pause();
 		}
 
+		/**
+		 * Get the playback position inside the active audio file.
+		 *
+		 * Captions have times from the start of their own file, so they need this
+		 * position, not the total time of all files. The value is read directly
+		 * from the audio element: it is more recent than the last timeupdate event.
+		 *
+		 * @return {{index: number, time: number}|null} Null if there is no audio.
+		 */
+		function getSectionPosition() {
+			const audio = audios[ activeAudioIndex ];
+			if ( !audio ) {
+				return null;
+			}
+			return { index: activeAudioIndex, time: audio.currentTime };
+		}
+
 		return {
 			/* eslint-disable vue/no-unused-properties */
 			play,
 			pause,
+			getSectionPosition,
 			currentTime,
 			duration,
 			buffered
