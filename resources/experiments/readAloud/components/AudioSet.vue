@@ -44,7 +44,8 @@ module.exports = exports = defineComponent( {
 		'canplaythrough',
 		'loadstart',
 		'waiting',
-		'playing'
+		'playing',
+		'sectionchange'
 	],
 	setup( props, { emit } ) {
 		let audios = [];
@@ -62,6 +63,15 @@ module.exports = exports = defineComponent( {
 			start: ( i ) => cumulativeBuffers[ i ].start,
 			end: ( i ) => cumulativeBuffers[ i ].end }
 		);
+
+		function setActiveAudioIndex( index ) {
+			if ( index === activeAudioIndex ) {
+				return;
+			}
+
+			activeAudioIndex = index;
+			emit( 'sectionchange', index );
+		}
 
 		function reset() {
 			// Explicitly stop & destroy active audio that may be playing
@@ -236,7 +246,7 @@ module.exports = exports = defineComponent( {
 					const nextIndex = i + 1;
 					audio.addEventListener( 'ended', () => {
 						if ( nextIndex < audios.length ) {
-							activeAudioIndex = nextIndex;
+							setActiveAudioIndex( nextIndex );
 							audios[ nextIndex ].currentTime = 0;
 							audios[ nextIndex ].play().catch( ( error ) => {
 								mw.log.warn( 'Read Aloud: unable to play audio', error );
@@ -245,7 +255,7 @@ module.exports = exports = defineComponent( {
 							// begun, to prevent emitting spurious in-between play events
 							audios[ nextIndex ].addEventListener( 'play', () => emit( 'play' ) );
 						} else {
-							activeAudioIndex = 0;
+							setActiveAudioIndex( 0 );
 							audios[ activeAudioIndex ].currentTime = 0;
 						}
 					} );
@@ -274,7 +284,7 @@ module.exports = exports = defineComponent( {
 					if ( index !== activeAudioIndex ) {
 						const wasPlaying = !audios[ activeAudioIndex ].paused;
 						audios[ activeAudioIndex ].pause();
-						activeAudioIndex = index;
+						setActiveAudioIndex( index );
 						if ( wasPlaying ) {
 							audios[ index ].play().catch( ( error ) => {
 								mw.log.warn( 'Read Aloud: unable to play audio', error );

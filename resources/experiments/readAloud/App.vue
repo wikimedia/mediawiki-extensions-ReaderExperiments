@@ -85,6 +85,7 @@
 		@loadstart="onLoadStart"
 		@waiting="onWaiting"
 		@playing="onPlaying"
+		@sectionchange="onSectionChange"
 	></audio-set>
 	<teleport :to="teleportTarget">
 		<playback-toolbar
@@ -93,6 +94,7 @@
 			:is-loading="isLoading"
 			:current-time="currentTime"
 			:duration="duration"
+			:section-title="sectionTitle"
 			:seek-offset="seekOffsetSeconds"
 			@play="play"
 			@pause="pause"
@@ -146,6 +148,12 @@ module.exports = exports = defineComponent( {
 		const manifest = ref( null );
 		let loadId = 0;
 		const audioSet = computed( () => ( manifest.value && manifest.value.sections || [] ).map( ( section ) => props.ttsBaseUri + section.audio.key ) );
+		const activeSectionIndex = ref( 0 );
+		const sectionTitle = computed( () => {
+			const section = manifest.value && manifest.value.sections &&
+				manifest.value.sections[ activeSectionIndex.value ];
+			return section && section.title || '';
+		} );
 		const teleportTarget = inject( 'CdxTeleportTarget' );
 
 		function onDurationChange() {
@@ -194,6 +202,10 @@ module.exports = exports = defineComponent( {
 		// https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/playing_event
 		function onPlaying() {
 			isLoading.value = false;
+		}
+
+		function onSectionChange( index ) {
+			activeSectionIndex.value = index;
 		}
 
 		function play() {
@@ -264,6 +276,7 @@ module.exports = exports = defineComponent( {
 			buffered.value = 0;
 			isPlaying.value = false;
 			isLoading.value = true;
+			activeSectionIndex.value = 0;
 
 			const response = await fetch( props.ttsBaseUri + manifestPath );
 			if ( !response.ok ) {
@@ -368,6 +381,8 @@ module.exports = exports = defineComponent( {
 			onLoadStart,
 			onWaiting,
 			onPlaying,
+			onSectionChange,
+			sectionTitle,
 			play,
 			pause,
 			onClose,

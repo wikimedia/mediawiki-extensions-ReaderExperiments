@@ -158,6 +158,27 @@ describe( 'Read aloud entry point', () => {
 		expect( global.fetch ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	test( 'shows the title of the section being played', async () => {
+		global.fetch = () => Promise.resolve( {
+			ok: true,
+			json: async () => ( { sections: [
+				{ title: 'Lead', audio: { key: 'lead.mp3' } },
+				{ title: 'Background', audio: { key: 'background.mp3' } }
+			] } )
+		} );
+		await render();
+		await wrapper.get( 'button' ).trigger( 'click' );
+		await flushPromises();
+
+		const title = () => document.querySelector(
+			'.ext-readerExperiments-readAloud__playback-toolbar__header-title'
+		).textContent.trim();
+
+		expect( title() ).toBe( 'Lead' );
+		await wrapper.vm.audioPlayer.$emit( 'sectionchange', 1 );
+		expect( title() ).toBe( 'Background' );
+	} );
+
 	test( 'disables seeking and shows a spinner while the audio is loading', async () => {
 		await render();
 		await wrapper.get( 'button' ).trigger( 'click' );

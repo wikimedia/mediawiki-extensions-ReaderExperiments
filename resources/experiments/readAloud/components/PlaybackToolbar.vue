@@ -1,14 +1,19 @@
 <template>
 	<div class="ext-readerExperiments-readAloud__playback-toolbar">
 		<div class="ext-readerExperiments-readAloud__playback-toolbar__header">
-			<cdx-icon :icon="cdxIconVolumeUp" size="small"></cdx-icon>
-			<!-- TODO: add real section and href -->
-			<a
+			<!-- TODO: handle section title click; depends on T446091 -->
+			<cdx-button
+				v-if="sectionTitle"
 				class="ext-readerExperiments-readAloud__playback-toolbar__header-title"
-				href=""
+				weight="quiet"
+				action="progressive"
+				type="button"
 			>
-				Section title
-			</a>
+				<cdx-icon :icon="cdxIconVolumeUp" size="small"></cdx-icon>
+				<span class="ext-readerExperiments-readAloud__playback-toolbar__header-title__label">
+					{{ sectionTitle }}
+				</span>
+			</cdx-button>
 		</div>
 
 		<cdx-progress-bar
@@ -100,6 +105,10 @@ module.exports = exports = defineComponent( {
 			type: Number,
 			default: 0
 		},
+		sectionTitle: {
+			type: String,
+			default: ''
+		},
 		seekOffset: {
 			type: Number,
 			required: true
@@ -186,29 +195,33 @@ module.exports = exports = defineComponent( {
 
 		/* stylelint-disable-next-line plugin/no-unsupported-browser-features */
 		&__header {
-			margin-left: @spacing-75;
-			margin-right: @spacing-75;
 			margin-bottom: @spacing-25;
 			display: flex;
 			gap: @spacing-35;
 			align-items: center;
+			min-height: 32px;
 		}
 
 		&__header-title {
-			.cdx-mixin-link-base();
-			display: inline-block;
-			overflow: hidden;
-			font-size: @font-size-small;
-			font-weight: @font-weight-bold;
-			line-height: @line-height-small;
-			text-overflow: ellipsis;
-			white-space: nowrap;
+			&__label {
+				font-size: @font-size-small;
+				line-height: @line-height-small;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
 
-			// Override Codex link mixin styles
-			&:visited,
-			&:visited:hover,
-			&:visited:active {
-				color: @color-link;
+			&.cdx-button {
+				padding-left: @spacing-75;
+				padding-right: @spacing-75;
+			}
+
+			// Remove CdxButton's interactive background color
+			&.cdx-button:hover,
+			&.cdx-button:active {
+				/* stylelint-disable-next-line declaration-no-important */
+				background-color: @background-color-transparent !important;
+				text-decoration: underline;
 			}
 		}
 
