@@ -112,6 +112,20 @@ describe( 'createWordHighlighter', () => {
 		expect( highlightText( win, PARAGRAPH_HIGHLIGHT_NAME ) ).toBeNull();
 	} );
 
+	it( 'reports the aligned range and clears it when playback has no position', async () => {
+		const onRangeChange = jest.fn();
+		const highlighter = create( { onRangeChange } );
+		highlighter.update();
+		await flushPromises();
+		expect( onRangeChange.mock.calls[ 0 ][ 0 ].toString() ).toBe( 'silky' );
+		highlighter.update();
+		expect( onRangeChange ).toHaveBeenCalledTimes( 1 );
+		position = null;
+		highlighter.update();
+		expect( onRangeChange ).toHaveBeenLastCalledWith( null );
+		highlighter.destroy();
+	} );
+
 	it( 'follows the playback on every frame while started', async () => {
 		const highlighter = create();
 		highlighter.update();
@@ -145,9 +159,11 @@ describe( 'createWordHighlighter', () => {
 		// Replace every spoken word with an unrelated word.
 		files[ TTS_BASE_URI + 'lead.vtt' ] = files[ TTS_BASE_URI + 'lead.vtt' ]
 			.replace( /^(?!WEBVTT)(?!\d\d:)(\S.*)$/gm, 'lorem' );
-		const highlighter = create();
+		const onRangeChange = jest.fn();
+		const highlighter = create( { onRangeChange } );
 		highlighter.update();
 		await flushPromises();
+		expect( onRangeChange.mock.calls[ 0 ][ 0 ].toString() ).toMatch( /^The silky shark/ );
 		expect( highlightText( win, WORD_HIGHLIGHT_NAME ) ).toBeNull();
 		expect( highlightText( win, PARAGRAPH_HIGHLIGHT_NAME ) ).toMatch( /^The silky shark/ );
 	} );

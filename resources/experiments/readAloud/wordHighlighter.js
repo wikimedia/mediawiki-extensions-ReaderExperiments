@@ -76,6 +76,7 @@ async function fetchCues( url ) {
  * @param {Object[]} options.sections Sections of the TTS manifest.
  * @param {Element|null} options.contentRoot The article content.
  * @param {function(): (SectionPosition|null)} options.getPosition Returns the playback position.
+ * @param {function(Range|null): void} [options.onRangeChange] Follow the active text range.
  * @param {Window} [options.win]
  * @return {{update: function(): void, start: function(): void, stop: function(): void,
  *  destroy: function(): void}}
@@ -85,6 +86,7 @@ function createWordHighlighter( {
 	sections,
 	contentRoot,
 	getPosition,
+	onRangeChange = () => {},
 	win = window
 } ) {
 	const isEnabled = isHighlightSupported( win ) && Boolean( contentRoot );
@@ -119,6 +121,8 @@ function createWordHighlighter( {
 			PARAGRAPH_HIGHLIGHT_NAME,
 			cueHighlight && !cueHighlight.word ? cueHighlight.paragraph : null
 		);
+		const target = cueHighlight && ( cueHighlight.word || cueHighlight.paragraph );
+		onRangeChange( target ? createRange( target ) : null );
 	}
 
 	function updateHighlight() {

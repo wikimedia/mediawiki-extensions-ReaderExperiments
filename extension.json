@@ -726,6 +726,7 @@
 			"packageFiles": [
 				"init.js",
 				"App.vue",
+				"followReading.js",
 				"components/AudioSet.vue",
 				"captions.js",
 				"unspokenContent.js",

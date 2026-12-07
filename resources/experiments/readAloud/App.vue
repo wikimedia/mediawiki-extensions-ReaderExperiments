@@ -127,6 +127,7 @@ const SEEK_OFFSET_SECONDS = 30;
 const AudioSet = require( './components/AudioSet.vue' );
 const PlaybackToolbar = require( './components/PlaybackToolbar.vue' );
 const { createWordHighlighter } = require( './wordHighlighter.js' );
+const { followReading } = require( './followReading.js' );
 
 // @vue/component
 module.exports = exports = defineComponent( {
@@ -169,8 +170,13 @@ module.exports = exports = defineComponent( {
 		} );
 		const teleportTarget = inject( 'CdxTeleportTarget' );
 		let wordHighlighter = null;
+		let follower = null;
 
 		function destroyWordHighlighter() {
+			if ( follower ) {
+				follower.destroy();
+				follower = null;
+			}
 			if ( wordHighlighter ) {
 				wordHighlighter.destroy();
 				wordHighlighter = null;
@@ -184,11 +190,13 @@ module.exports = exports = defineComponent( {
 		 */
 		function createHighlighterForSections( sections ) {
 			destroyWordHighlighter();
+			follower = followReading();
 			wordHighlighter = createWordHighlighter( {
 				ttsBaseUri: props.ttsBaseUri,
 				sections,
 				contentRoot: document.querySelector( '#mw-content-text .mw-parser-output' ),
-				getPosition: () => audioPlayer.value && audioPlayer.value.getSectionPosition()
+				getPosition: () => audioPlayer.value && audioPlayer.value.getSectionPosition(),
+				onRangeChange: ( range ) => follower && follower.update( range )
 			} );
 		}
 
@@ -366,6 +374,8 @@ module.exports = exports = defineComponent( {
 			} );
 		} );
 		onBeforeUnmount( () => {
+			// Bump the ID so pending manifest responses no longer match and are ignored.
+			loadId++;
 			cancelAnimationFrame( openingFrame );
 			destroyWordHighlighter();
 		} );
