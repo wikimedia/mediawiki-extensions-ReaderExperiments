@@ -175,7 +175,7 @@ describe( 'Read aloud entry point', () => {
 		).textContent.trim();
 
 		expect( title() ).toBe( 'Lead' );
-		await wrapper.vm.audioPlayer.$emit( 'sectionchange', 1 );
+		await wrapper.vm.audioPlayer.$emit( 'indexchange', 1 );
 		expect( title() ).toBe( 'Background' );
 	} );
 

@@ -85,7 +85,7 @@
 		@loadstart="onLoadStart"
 		@waiting="onWaiting"
 		@playing="onPlaying"
-		@sectionchange="onSectionChange"
+		@indexchange="onIndexChange"
 	></audio-set>
 	<teleport :to="teleportTarget">
 		<playback-toolbar
@@ -204,7 +204,7 @@ module.exports = exports = defineComponent( {
 			isLoading.value = false;
 		}
 
-		function onSectionChange( index ) {
+		function onIndexChange( index ) {
 			activeSectionIndex.value = index;
 		}
 
@@ -381,7 +381,7 @@ module.exports = exports = defineComponent( {
 			onLoadStart,
 			onWaiting,
 			onPlaying,
-			onSectionChange,
+			onIndexChange,
 			sectionTitle,
 			play,
 			pause,

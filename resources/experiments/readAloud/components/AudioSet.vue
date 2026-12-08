@@ -45,7 +45,7 @@ module.exports = exports = defineComponent( {
 		'loadstart',
 		'waiting',
 		'playing',
-		'sectionchange'
+		'indexchange'
 	],
 	setup( props, { emit } ) {
 		let audios = [];
@@ -70,7 +70,7 @@ module.exports = exports = defineComponent( {
 			}
 
 			activeAudioIndex = index;
-			emit( 'sectionchange', index );
+			emit( 'indexchange', index );
 		}
 
 		function reset() {
