@@ -104,6 +104,7 @@
 			@backward="seekTo( -seekOffsetSeconds )"
 			@forward="seekTo( seekOffsetSeconds )"
 			@close="onClose"
+			@return-to-highlight="onReturnToHighlight"
 			@speed="( rate ) => setPlaybackRate( rate )"
 		>
 		</playback-toolbar>
@@ -274,6 +275,12 @@ module.exports = exports = defineComponent( {
 
 		function onIndexChange( index ) {
 			activeSectionIndex.value = index;
+		}
+
+		function onReturnToHighlight() {
+			if ( follower ) {
+				follower.resume();
+			}
 		}
 
 		function play() {
@@ -459,6 +466,7 @@ module.exports = exports = defineComponent( {
 			onWaiting,
 			onPlaying,
 			onIndexChange,
+			onReturnToHighlight,
 			sectionTitle,
 			play,
 			pause,

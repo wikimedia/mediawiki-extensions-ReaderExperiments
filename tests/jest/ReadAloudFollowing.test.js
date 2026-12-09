@@ -115,4 +115,83 @@ describe( 'ReadAloud viewport following', () => {
 		update();
 		expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
 	} );
+
+	describe( 'when the reader requests to resume following', () => {
+		test( 'resuming returns to the highlighted word and follows again', () => {
+			update();
+			window.scrollY = 500;
+			window.dispatchEvent( new Event( 'scroll' ) );
+			top = 100;
+			follower.resume();
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 210, behavior: 'instant' } );
+			top = 780;
+			update();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 3 );
+		} );
+
+		test( 'resuming does nothing while already following', () => {
+			update();
+			follower.resume();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		test( 'resuming between words centers the next word', () => {
+			update();
+			follower.update( null );
+			window.scrollY = 500;
+			window.dispatchEvent( new Event( 'scroll' ) );
+			follower.resume();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
+			update();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		test( 'does not resume after disposal', () => {
+			update();
+			window.scrollY = 500;
+			window.dispatchEvent( new Event( 'scroll' ) );
+			follower.destroy();
+			follower.resume();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		describe( 'when the reader collapsed the section being read', () => {
+			let content;
+			beforeEach( () => {
+				root.innerHTML = '<div class="mf-collapsible-heading"><h2>Background</h2>' +
+					'<button class="mf-collapsible-toggle"></button></div>' +
+					'<div class="mf-collapsible-content"><p style="line-height: 20px">Apollo eight flew</p></div>';
+				content = root.querySelector( '.mf-collapsible-content' );
+				// Expand the section on click
+				root.querySelector( '.mf-collapsible-heading' ).addEventListener( 'click', () => {
+					content.removeAttribute( 'hidden' );
+				} );
+				range.selectNodeContents( content.firstChild );
+				// A word in a collapsed section takes up no space.
+				Range.prototype.getBoundingClientRect.mockImplementation( () => (
+					content.hasAttribute( 'hidden' ) ?
+						{ top: 0, bottom: 0, height: 0 } :
+						{ top, bottom: top + 20, height: 20 }
+				) );
+			} );
+
+			test( 'resuming after scrolling away expands the section and centers the word', () => {
+				update();
+				window.scrollY = 500;
+				window.dispatchEvent( new Event( 'scroll' ) );
+				content.setAttribute( 'hidden', '' );
+				follower.resume();
+				expect( content.hasAttribute( 'hidden' ) ).toBe( false );
+				expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
+			} );
+
+			test( 'resuming expands the section even while autoscroll is active', () => {
+				update();
+				content.setAttribute( 'hidden', '' );
+				follower.resume();
+				expect( content.hasAttribute( 'hidden' ) ).toBe( false );
+				expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
+			} );
+		} );
+	} );
 } );

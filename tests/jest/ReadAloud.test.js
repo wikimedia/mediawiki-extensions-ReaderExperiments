@@ -2,6 +2,12 @@ const { mount, flushPromises } = require( '@vue/test-utils' );
 const { nextTick } = require( 'vue' );
 const { CdxMessage, CdxPopover } = require( '@wikimedia/codex' );
 
+// Mock before requiring App because jest.mock is not hoisted in plain .js tests here.
+const mockResume = jest.fn();
+jest.mock( '../../resources/experiments/readAloud/followReading.js', () => ( {
+	followReading: () => ( { update: () => {}, resume: mockResume, destroy: () => {} } )
+} ) );
+
 const App = require( '../../resources/experiments/readAloud/App.vue' );
 const SEEN_KEY = 'mw.readerExperiments.readAloud.coachMarkSeen';
 
@@ -174,9 +180,31 @@ describe( 'Read aloud entry point', () => {
 			'.ext-readerExperiments-readAloud__playback-toolbar__header-title'
 		).textContent.trim();
 
+		const label = () => document.querySelector(
+			'.ext-readerExperiments-readAloud__playback-toolbar__header-title'
+		).getAttribute( 'aria-label' );
+
 		expect( title() ).toBe( 'Lead' );
+		expect( label() ).toBe( 'readerexperiments-readaloud-return-to-reading:[Lead]' );
 		await wrapper.vm.audioPlayer.$emit( 'indexchange', 1 );
 		expect( title() ).toBe( 'Background' );
+		expect( label() ).toBe( 'readerexperiments-readaloud-return-to-reading:[Background]' );
+	} );
+
+	test( 'clicking the section title returns to the highlighted word', async () => {
+		global.fetch = () => Promise.resolve( {
+			ok: true,
+			json: async () => ( { sections: [ { title: 'Lead', audio: { key: 'lead.mp3' } } ] } )
+		} );
+		await render();
+		await wrapper.get( 'button' ).trigger( 'click' );
+		await flushPromises();
+
+		document.querySelector(
+			'.ext-readerExperiments-readAloud__playback-toolbar__header-title'
+		).click();
+
+		expect( mockResume ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	test( 'disables seeking and shows a spinner while the audio is loading', async () => {

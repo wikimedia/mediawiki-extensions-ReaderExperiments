@@ -2,6 +2,8 @@
  * Follow the highlighter's active range until the reader scrolls manually.
  * Center the first range, then scroll when only three lines remain above the toolbar.
  */
+const { expandSectionOf } = require( './articleSections.js' );
+
 function getReadingViewportBottom() {
 	const toolbar = document.querySelector( '.ext-readerExperiments-readAloud__playback-toolbar' );
 	if ( !toolbar ) {
@@ -61,15 +63,43 @@ function scrollToReadingWordIfNeeded( state, range ) {
 	state.expectedScroll = window.scrollY;
 }
 
+function isRangeVisible( range ) {
+	return Boolean( range && range.getBoundingClientRect().height );
+}
+
+/**
+ * Return to the highlighted word and follow it again.
+ * Does nothing while autoscroll is active and the word is visible.
+ * Expands the highlighted word's section if the reader collapsed it.
+ *
+ * @param {Object} state Playback session state
+ */
+function resumeFollowing( state ) {
+	if ( state.disposed || ( state.enabled && isRangeVisible( state.range ) ) ) {
+		return;
+	}
+	if ( state.range ) {
+		expandSectionOf( state.range.startContainer );
+	}
+	state.enabled = true;
+	// Center the current word, or the next one if no word is being spoken.
+	state.initial = true;
+	state.expectedScroll = window.scrollY;
+	scrollToReadingWordIfNeeded( state, state.range );
+}
+
 /**
  * Create a scrolling session. Caption loading and timing belong to the highlighter.
  *
- * @return {{update: function(Range|null): void, destroy: function(): void}}
+ * @return {{update: function(Range|null): void, resume: function(): void,
+ *  destroy: function(): void}}
  */
 function followReading() {
 	const state = {
 		enabled: true,
 		initial: true,
+		disposed: false,
+		range: null,
 		expectedScroll: window.scrollY
 	};
 	const onScroll = disableFollowingAfterUnexpectedScroll.bind( null, state );
@@ -77,9 +107,14 @@ function followReading() {
 	return {
 		update( range ) {
 			disableFollowingAfterUnexpectedScroll( state );
+			state.range = range;
 			scrollToReadingWordIfNeeded( state, range );
 		},
+		resume() {
+			resumeFollowing( state );
+		},
 		destroy() {
+			state.disposed = true;
 			state.enabled = false;
 			window.removeEventListener( 'scroll', onScroll );
 		}

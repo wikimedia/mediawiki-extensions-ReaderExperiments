@@ -10,15 +10,20 @@
 			{{ $i18n( 'readerexperiments-readaloud-playback-error-message' ).text() }}
 		</cdx-message>
 		<div class="ext-readerExperiments-readAloud__playback-toolbar__header">
-			<!-- TODO: handle section title click; depends on T446091 -->
 			<cdx-button
 				v-if="sectionTitle"
 				class="ext-readerExperiments-readAloud__playback-toolbar__header-title"
 				weight="quiet"
 				action="progressive"
 				type="button"
+				:aria-label="$i18n( 'readerexperiments-readaloud-return-to-reading', sectionTitle ).text()"
+				@click="onSectionTitleClick"
 			>
-				<cdx-icon :icon="cdxIconVolumeUp" size="small"></cdx-icon>
+				<cdx-icon
+					class="ext-readerExperiments-readAloud__playback-toolbar__header-title__icon"
+					:icon="cdxIconVolumeUp"
+					size="small">
+				</cdx-icon>
 				<span class="ext-readerExperiments-readAloud__playback-toolbar__header-title__label">
 					{{ sectionTitle }}
 				</span>
@@ -134,7 +139,8 @@ module.exports = exports = defineComponent( {
 		'forward',
 		'close',
 		'speed',
-		'dismiss-error'
+		'dismiss-error',
+		'return-to-highlight'
 	],
 	setup( props, { emit } ) {
 		// Format the seek offset number for current language.
@@ -168,6 +174,10 @@ module.exports = exports = defineComponent( {
 			emit( 'close' );
 		}
 
+		function onSectionTitleClick() {
+			emit( 'return-to-highlight' );
+		}
+
 		function onSelectSpeed( speed ) {
 			emit( 'speed', speed );
 		}
@@ -190,7 +200,8 @@ module.exports = exports = defineComponent( {
 			onSeekForward,
 			onClose,
 			onSelectSpeed,
-			onDismissError
+			onDismissError,
+			onSectionTitleClick
 		};
 	}
 } );
@@ -237,6 +248,7 @@ module.exports = exports = defineComponent( {
 				white-space: nowrap;
 			}
 
+			// Override CdxButton padding
 			&.cdx-button {
 				padding-left: @spacing-75;
 				padding-right: @spacing-75;
@@ -248,6 +260,11 @@ module.exports = exports = defineComponent( {
 				/* stylelint-disable-next-line declaration-no-important */
 				background-color: @background-color-transparent !important;
 				text-decoration: underline;
+			}
+
+			// Specificity needed to override Codex's `.cdx-button .cdx-icon { color: inherit; }`
+			&.cdx-button &__icon {
+				color: @color-base;
 			}
 		}
 

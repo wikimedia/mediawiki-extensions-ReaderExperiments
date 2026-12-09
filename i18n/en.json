@@ -54,6 +54,7 @@
 	"readerexperiments-readaloud-play": "Play",
 	"readerexperiments-readaloud-playback-error-message": "Something has gone wrong. Please refresh the page and try again.",
 	"readerexperiments-readaloud-progress": "Audio progress",
+	"readerexperiments-readaloud-return-to-reading": "Return to reading $1",
 	"readerexperiments-readaloud-seek-backward": "Skip backward $1 {{PLURAL:$1|second|seconds}}",
 	"readerexperiments-readaloud-seek-forward": "Skip forward $1 {{PLURAL:$1|second|seconds}}",
 	"readerexperiments-readaloud-speed-button-label": "$1x",
