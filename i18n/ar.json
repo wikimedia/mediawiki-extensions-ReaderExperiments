@@ -41,6 +41,15 @@
 	"readerexperiments-mobilepagepreviews-read-more": "اقرأ المزيد",
 	"readerexperiments-mobilepagepreviews-title": "معاينة الصفحة",
 	"readerexperiments-mobilepagepreviews-close-button-label": "أغلق",
+	"readerexperiments-readaloud-close": "إغلاق",
+	"readerexperiments-readaloud-description": "جرّب تجربة القراءة الصوتية الجديدة لدينا. استمع إلى المقالات في الخلفية حتى يرافقك فضولك أينما كنت.",
+	"readerexperiments-readaloud-dismiss": "تجاهل مقدمة القراءة الصوتية",
+	"readerexperiments-readaloud-loading": "تم تحميل الصوت",
+	"readerexperiments-readaloud-pause": "يوقف",
+	"readerexperiments-readaloud-play": "يلعب",
+	"readerexperiments-readaloud-progress": "تقدم الصوت",
+	"readerexperiments-readaloud-title": "وضع الكتاب الصوتي",
+	"readerexperiments-readaloud-try": "جرب وضع الكتاب الصوتي",
 	"readerexperiments-semanticsearch-title": "نتائج البحث",
 	"readerexperiments-semanticsearch-preference": "اختيار واجهة البحث الخاصة بك",
 	"readerexperiments-semanticsearch-preference-help": "هناك واجهات متعددة متاحة لعرض نتائج البحث. حدد لاختيار المفضلة لديك.",
@@ -94,5 +103,8 @@
 	"readerexperiments-preferredsources-dialog-title": "اجعل ويكيبيديا ظاهرة في نتائج بحثك على جوجل.",
 	"readerexperiments-preferredsources-dialog-body": "أعطِ الأولوية للمعلومات الموثوقة التي تم التحقق من صحتها من قبل البشر. اختر ويكيبيديا كمصدر مفضل على جوجل.",
 	"readerexperiments-preferredsources-dialog-action": "اختر ويكيبيديا",
-	"readerexperiments-preferredsources-dialog-dismiss": "لا تظهر مرة أخرى"
+	"readerexperiments-preferredsources-dialog-dismiss": "لا تظهر مرة أخرى",
+	"readerexperiments-readaloud-unavailable-title": "الصوت غير متوفر",
+	"readerexperiments-readaloud-unavailable-description": "لم يتوفر الملف الصوتي لهذه المقالة بعد. انقر أدناه للاطلاع على المزيد من مقالات ويكيبيديا التي تحتوي على ملفات صوتية.",
+	"readerexperiments-readaloud-view-articles": "استمع إلى المقالات الصوتية"
 }
