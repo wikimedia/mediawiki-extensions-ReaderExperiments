@@ -1,6 +1,6 @@
 const { mount, flushPromises } = require( '@vue/test-utils' );
 const { nextTick } = require( 'vue' );
-const { CdxPopover } = require( '@wikimedia/codex' );
+const { CdxMessage, CdxPopover } = require( '@wikimedia/codex' );
 
 const App = require( '../../resources/experiments/readAloud/App.vue' );
 const SEEN_KEY = 'mw.readerExperiments.readAloud.coachMarkSeen';
@@ -202,5 +202,79 @@ describe( 'Read aloud entry point', () => {
 
 		await wrapper.vm.audioPlayer.$emit( 'playing' );
 		expect( spinner() ).toBeNull();
+	} );
+
+	test( 'play button surfaces error when audio cannot start', async () => {
+		jest.spyOn( window.HTMLMediaElement.prototype, 'play' ).mockRejectedValue(
+			Object.assign( new Error( 'unsupported' ), { name: 'NotSupportedError' } )
+		);
+		await render();
+		await wrapper.get( 'button' ).trigger( 'click' );
+		await flushPromises();
+
+		await wrapper.vm.audioPlayer.$emit( 'canplay' );
+
+		teleportTarget.querySelector( '[aria-label="readerexperiments-readaloud-play"]' ).click();
+		await flushPromises();
+
+		expect( wrapper.vm.hasError ).toBe( true );
+		expect( teleportTarget.querySelector( '.cdx-message--error' ) ).not.toBeNull();
+	} );
+
+	test( 'shows the error and stops the spinner when audio fails', async () => {
+		await render();
+		await wrapper.get( 'button' ).trigger( 'click' );
+		await flushPromises();
+		expect( teleportTarget.querySelector( '.cdx-progress-indicator' ) ).not.toBeNull();
+
+		await wrapper.vm.audioPlayer.$emit( 'error', { code: 4 } );
+
+		expect( teleportTarget.querySelector( '.cdx-message--error' ).textContent )
+			.toContain( 'readerexperiments-readaloud-playback-error-message' );
+		expect( teleportTarget.querySelector( '.cdx-progress-indicator' ) ).toBeNull();
+		expect( wrapper.vm.isPlaying ).toBe( false );
+
+		const seekButtons = [
+			...teleportTarget.querySelectorAll( '[aria-label^="readerexperiments-readaloud-seek"]' )
+		];
+		expect( seekButtons.every( ( button ) => !button.disabled ) ).toBe( true );
+		expect( mw.log.warn ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	test( 'dismissing the error allows a later error to show again', async () => {
+		await render();
+		await wrapper.get( 'button' ).trigger( 'click' );
+		await flushPromises();
+		await wrapper.vm.audioPlayer.$emit( 'error', { code: 4 } );
+		expect( wrapper.findComponent( CdxMessage ).exists() ).toBe( true );
+
+		teleportTarget.querySelector( '.cdx-message__dismiss-button' ).click();
+		await nextTick();
+		expect( wrapper.vm.hasError ).toBe( false );
+		expect( wrapper.findComponent( CdxMessage ).exists() ).toBe( false );
+		expect( wrapper.vm.isVisible ).toBe( true );
+		expect(
+			teleportTarget.querySelector( '[aria-label="readerexperiments-readaloud-play"]' )
+		).not.toBeNull();
+
+		await wrapper.vm.audioPlayer.$emit( 'error', { code: 4 } );
+		expect( wrapper.findComponent( CdxMessage ).exists() ).toBe( true );
+	} );
+
+	test( 'closing the player clears the error', async () => {
+		await render();
+		const speaker = wrapper.get( 'button' );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		await wrapper.vm.audioPlayer.$emit( 'error', { code: 4 } );
+		expect( wrapper.findComponent( CdxMessage ).exists() ).toBe( true );
+
+		teleportTarget.querySelector( '[aria-label="readerexperiments-readaloud-close"]' ).click();
+		await nextTick();
+		expect( wrapper.vm.hasError ).toBe( false );
+
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( wrapper.findComponent( CdxMessage ).exists() ).toBe( false );
 	} );
 } );

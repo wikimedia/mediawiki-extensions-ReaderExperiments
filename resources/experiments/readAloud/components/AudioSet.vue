@@ -45,7 +45,8 @@ module.exports = exports = defineComponent( {
 		'loadstart',
 		'waiting',
 		'playing',
-		'indexchange'
+		'indexchange',
+		'error'
 	],
 	setup( props, { emit } ) {
 		let audios = [];
@@ -133,6 +134,14 @@ module.exports = exports = defineComponent( {
 			}
 		}
 
+		function onAudioError( error ) {
+			// play() rejects with AbortError when pause() or a reset interrupts it before playback starts. That is expected, not a playback failure.
+			if ( error && error.name === 'AbortError' ) {
+				return;
+			}
+			emit( 'error', error );
+		}
+
 		watch(
 			() => props.src,
 			( src ) => {
@@ -194,6 +203,14 @@ module.exports = exports = defineComponent( {
 					audio.addEventListener( 'playing', () => emit( 'playing' ) );
 					audio.addEventListener( 'pause', () => emit( 'pause' ) );
 					audio.addEventListener( 'waiting', () => emit( 'waiting' ) );
+					audio.addEventListener( 'error', () => {
+						// Only raise error for failure in active audio section.
+						// This enables normal, uninterrupted playback for the user
+						// up until the problematic section audio.
+						if ( i === activeAudioIndex ) {
+							onAudioError( audio.error );
+						}
+					} );
 				} );
 
 				// Optimize preloading of audio files
@@ -248,9 +265,7 @@ module.exports = exports = defineComponent( {
 						if ( nextIndex < audios.length ) {
 							setActiveAudioIndex( nextIndex );
 							audios[ nextIndex ].currentTime = 0;
-							audios[ nextIndex ].play().catch( ( error ) => {
-								mw.log.warn( 'Read Aloud: unable to play audio', error );
-							} );
+							audios[ nextIndex ].play().catch( ( error ) => onAudioError( error ) );
 							// This event listener is not bound until the section has actually
 							// begun, to prevent emitting spurious in-between play events
 							audios[ nextIndex ].addEventListener( 'play', () => emit( 'play' ) );
@@ -286,9 +301,7 @@ module.exports = exports = defineComponent( {
 						audios[ activeAudioIndex ].pause();
 						setActiveAudioIndex( index );
 						if ( wasPlaying ) {
-							audios[ index ].play().catch( ( error ) => {
-								mw.log.warn( 'Read Aloud: unable to play audio', error );
-							} );
+							audios[ index ].play().catch( ( error ) => onAudioError( error ) );
 						}
 					}
 				} else {
@@ -308,7 +321,7 @@ module.exports = exports = defineComponent( {
 		);
 
 		function play() {
-			return audios[ activeAudioIndex ].play();
+			return audios[ activeAudioIndex ].play().catch( ( error ) => onAudioError( error ) );
 		}
 
 		function pause() {

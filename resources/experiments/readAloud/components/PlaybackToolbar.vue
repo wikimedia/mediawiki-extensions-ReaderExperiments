@@ -1,5 +1,14 @@
 <template>
 	<div class="ext-readerExperiments-readAloud__playback-toolbar">
+		<cdx-message
+			v-if="hasError"
+			class="ext-readerExperiments-readAloud__playback-toolbar__error"
+			type="error"
+			allow-user-dismiss
+			@user-dismissed="onDismissError"
+		>
+			{{ $i18n( 'readerexperiments-readaloud-playback-error-message' ).text() }}
+		</cdx-message>
 		<div class="ext-readerExperiments-readAloud__playback-toolbar__header">
 			<!-- TODO: handle section title click; depends on T446091 -->
 			<cdx-button
@@ -73,7 +82,7 @@
 
 <script>
 const { computed, defineComponent, inject } = require( 'vue' );
-const { CdxButton, CdxIcon, CdxProgressBar, CdxProgressIndicator } = require( '@wikimedia/codex' );
+const { CdxButton, CdxIcon, CdxMessage, CdxProgressBar, CdxProgressIndicator } = require( '@wikimedia/codex' );
 const PlaybackSpeed = require( './PlaybackSpeed.vue' );
 const {
 	cdxIconPlay,
@@ -87,7 +96,7 @@ const {
 // @vue/component
 module.exports = exports = defineComponent( {
 	name: 'PlaybackToolbar',
-	components: { CdxButton, CdxIcon, PlaybackSpeed, CdxProgressBar, CdxProgressIndicator },
+	components: { CdxButton, CdxIcon, CdxMessage, PlaybackSpeed, CdxProgressBar, CdxProgressIndicator },
 	props: {
 		isPlaying: {
 			type: Boolean,
@@ -112,6 +121,10 @@ module.exports = exports = defineComponent( {
 		seekOffset: {
 			type: Number,
 			required: true
+		},
+		hasError: {
+			type: Boolean,
+			default: false
 		}
 	},
 	emits: [
@@ -120,7 +133,8 @@ module.exports = exports = defineComponent( {
 		'backward',
 		'forward',
 		'close',
-		'speed'
+		'speed',
+		'dismiss-error'
 	],
 	setup( props, { emit } ) {
 		// Format the seek offset number for current language.
@@ -158,6 +172,10 @@ module.exports = exports = defineComponent( {
 			emit( 'speed', speed );
 		}
 
+		function onDismissError() {
+			emit( 'dismiss-error' );
+		}
+
 		return {
 			cdxIconPlay,
 			cdxIconPause,
@@ -171,7 +189,8 @@ module.exports = exports = defineComponent( {
 			onSeekBackward,
 			onSeekForward,
 			onClose,
-			onSelectSpeed
+			onSelectSpeed,
+			onDismissError
 		};
 	}
 } );
@@ -192,6 +211,13 @@ module.exports = exports = defineComponent( {
 		background-color: @background-color-interactive;
 		padding-top: @spacing-35;
 		padding-bottom: @spacing-35;
+
+		&__error {
+			position: absolute;
+			bottom: 100%;
+			inset-inline: 0;
+			margin: 0 @spacing-75 @spacing-50;
+		}
 
 		/* stylelint-disable-next-line plugin/no-unsupported-browser-features */
 		&__header {

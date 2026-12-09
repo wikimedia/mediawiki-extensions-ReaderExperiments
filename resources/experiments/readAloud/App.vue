@@ -86,6 +86,7 @@
 		@waiting="onWaiting"
 		@playing="onPlaying"
 		@indexchange="onIndexChange"
+		@error="onError"
 	></audio-set>
 	<teleport :to="teleportTarget">
 		<playback-toolbar
@@ -96,6 +97,8 @@
 			:duration="duration"
 			:section-title="sectionTitle"
 			:seek-offset="seekOffsetSeconds"
+			:has-error="hasError"
+			@dismiss-error="hasError = false"
 			@play="play"
 			@pause="pause"
 			@backward="seekTo( -seekOffsetSeconds )"
@@ -155,6 +158,7 @@ module.exports = exports = defineComponent( {
 		const buffered = ref( 0 );
 		const isVisible = ref( false );
 		const manifest = ref( null );
+		const hasError = ref( false );
 		let loadId = 0;
 		const audioSet = computed( () => ( manifest.value && manifest.value.sections || [] ).map( ( section ) => props.ttsBaseUri + section.audio.key ) );
 		const activeSectionIndex = ref( 0 );
@@ -200,6 +204,13 @@ module.exports = exports = defineComponent( {
 				wordHighlighter.update();
 			}
 		} );
+
+		function onError( error ) {
+			mw.log.warn( 'Read Aloud: audio playback failed', error );
+			hasError.value = true;
+			isLoading.value = false;
+			isPlaying.value = false;
+		}
 
 		function onDurationChange() {
 			duration.value = audioPlayer.value && audioPlayer.value.duration || 0;
@@ -262,9 +273,7 @@ module.exports = exports = defineComponent( {
 				return;
 			}
 
-			audioPlayer.value.play().catch( ( error ) => {
-				mw.log.warn( 'Read Aloud: unable to play audio', error );
-			} );
+			audioPlayer.value.play();
 		}
 
 		function pause() {
@@ -282,6 +291,7 @@ module.exports = exports = defineComponent( {
 		function onClose() {
 			loadId++;
 			destroyWordHighlighter();
+			hasError.value = false;
 			manifest.value = null;
 			currentTime.value = 0;
 			isVisible.value = false;
@@ -327,6 +337,7 @@ module.exports = exports = defineComponent( {
 			isPlaying.value = false;
 			isLoading.value = true;
 			activeSectionIndex.value = 0;
+			hasError.value = false;
 
 			const response = await fetch( props.ttsBaseUri + manifestPath );
 			if ( !response.ok ) {
@@ -430,6 +441,8 @@ module.exports = exports = defineComponent( {
 			onPlay,
 			onPause,
 			onEnded,
+			onError,
+			hasError,
 			onProgress,
 			onCanPlay,
 			onLoadStart,

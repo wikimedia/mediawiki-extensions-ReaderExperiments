@@ -52,12 +52,16 @@
 	"readerexperiments-readaloud-loading": "Loading audio",
 	"readerexperiments-readaloud-pause": "Pause",
 	"readerexperiments-readaloud-play": "Play",
+	"readerexperiments-readaloud-playback-error-message": "Something has gone wrong. Please refresh the page and try again.",
 	"readerexperiments-readaloud-progress": "Audio progress",
 	"readerexperiments-readaloud-seek-backward": "Skip backward $1 {{PLURAL:$1|second|seconds}}",
 	"readerexperiments-readaloud-seek-forward": "Skip forward $1 {{PLURAL:$1|second|seconds}}",
 	"readerexperiments-readaloud-speed-button-label": "$1x",
 	"readerexperiments-readaloud-title": "Audiobook mode",
 	"readerexperiments-readaloud-try": "Try audiobook mode",
+	"readerexperiments-readaloud-unavailable-title": "Audio not available",
+	"readerexperiments-readaloud-unavailable-description": "The audio for this article isn’t available yet. Click below to find more Wikipedia articles with audio.",
+	"readerexperiments-readaloud-view-articles": "View audio articles",
 	"readerexperiments-semanticsearch-title": "Search results",
 	"readerexperiments-semanticsearch-preference": "Choose your search interface",
 	"readerexperiments-semanticsearch-preference-semanticsearch-label": "{{#Special:SemanticSearch}}",
@@ -113,8 +117,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Keep Wikipedia visible in your Google searches",
 	"readerexperiments-preferredsources-dialog-body": "Prioritize reliable information that has been fact-checked by humans. Choose Wikipedia as a preferred source on Google.",
 	"readerexperiments-preferredsources-dialog-action": "Choose Wikipedia",
-	"readerexperiments-preferredsources-dialog-dismiss": "Don't show again",
-	"readerexperiments-readaloud-unavailable-title": "Audio not available",
-	"readerexperiments-readaloud-unavailable-description": "The audio for this article isn’t available yet. Click below to find more Wikipedia articles with audio.",
-	"readerexperiments-readaloud-view-articles": "View audio articles"
+	"readerexperiments-preferredsources-dialog-dismiss": "Don't show again"
 }

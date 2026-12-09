@@ -766,6 +766,7 @@
 				"readerexperiments-readaloud-loading",
 				"readerexperiments-readaloud-pause",
 				"readerexperiments-readaloud-play",
+				"readerexperiments-readaloud-playback-error-message",
 				"readerexperiments-readaloud-progress",
 				"readerexperiments-readaloud-seek-backward",
 				"readerexperiments-readaloud-speed-button-label",
