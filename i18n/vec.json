@@ -1,0 +1,33 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"readerexperiments-desc": "Un insieme de protòtipi che mira a aumentar el nùmaro de łetori de Wikipedia",
+	"readerexperiments-imagebrowsing-carousel-label": "Navigasion tra łe imàjini",
+	"readerexperiments-imagebrowsing-carousel-item-button-label": "Sełesiona l’imàjine «$1»",
+	"readerexperiments-imagebrowsing-detail-caption-expand": "De pì",
+	"readerexperiments-imagebrowsing-detail-caption-collapse": "Manco",
+	"readerexperiments-imagebrowsing-detail-crop": "Schermo intiero",
+	"readerexperiments-imagebrowsing-detail-share": "Condividi",
+	"readerexperiments-imagebrowsing-detail-share-copy": "Copia",
+	"readerexperiments-imagebrowsing-detail-view-on-commons": "Varda su Commons",
+	"readerexperiments-imagebrowsing-detail-download": "Descàrega",
+	"readerexperiments-imagebrowsing-detail-download-size-original": "File orizinałe ($1×$2 px)",
+	"readerexperiments-imagebrowsing-detail-download-size-small": "Picenina ($1×$2 px)",
+	"readerexperiments-imagebrowsing-detail-download-size-medium": "Media ($1×$2 px)",
+	"readerexperiments-imagebrowsing-detail-download-size-large": "Granda ($1×$2 px)",
+	"readerexperiments-imagebrowsing-detail-download-size-xl": "Granda fòra misura ($1×$2 px)",
+	"readerexperiments-imagebrowsing-loading": "Cargamento",
+	"readerexperiments-imagebrowsing-overlay-back-button-label": "Torna a ła voze",
+	"readerexperiments-imagebrowsing-overlay-close-button-label": "Sara",
+	"readerexperiments-imagebrowsing-overlay-label": "Detaji de l’imàjine",
+	"readerexperiments-imagebrowsing-vtoc-heading": "Altro da sta voze",
+	"readerexperiments-imagebrowsing-vtoc-other-wikis-heading": "File mutimedia da altri projeti",
+	"readerexperiments-imagebrowsing-vtoc-other-wikis-loading": "Drio cargar imàjini da altri projeti",
+	"readerexperiments-imagebrowsing-vtoc-view-button-label": "Varda inte ła voze",
+	"readerexperiments-imagebrowsing-vtoc-external-wikis-wikipedia": "Da $1",
+	"readerexperiments-imagebrowsing-vtoc-external-wikis-wikipedia-multiple": "Da $1 e da $2 {{PLURAL:$2|altra edision|altre edision}} łinguìsteghe de Wikipedia",
+	"readerexperiments-imagebrowsing-vtoc-external-wikis-others": "Da $1"
+}
