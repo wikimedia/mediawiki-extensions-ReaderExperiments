@@ -44,11 +44,15 @@
 	"readerexperiments-readaloud-loading": "Lade Audio",
 	"readerexperiments-readaloud-pause": "Pausieren",
 	"readerexperiments-readaloud-play": "Wiedergabe",
+	"readerexperiments-readaloud-playback-error-message": "Es ist ein Fehler aufgetreten. Bitte aktualisiere die Seite und versuche es erneut.",
 	"readerexperiments-readaloud-progress": "Audiofortschritt",
 	"readerexperiments-readaloud-seek-backward": "$1 {{PLURAL:$1|Sekunde|Sekunden}} zurückspringen",
 	"readerexperiments-readaloud-seek-forward": "$1 {{PLURAL:$1|Sekunde|Sekunden}} vorspringen",
 	"readerexperiments-readaloud-title": "Audiobook-Modus",
 	"readerexperiments-readaloud-try": "Probiere den Audiobook-Modus",
+	"readerexperiments-readaloud-unavailable-title": "Audio nicht verfügbar",
+	"readerexperiments-readaloud-unavailable-description": "Die Audioaufnahme zu diesem Artikel ist noch nicht verfügbar. Klicke unten, um weitere Wikipedia-Artikel mit Audioaufnahmen zu finden.",
+	"readerexperiments-readaloud-view-articles": "Audiobeiträge anzeigen",
 	"readerexperiments-semanticsearch-title": "Suchergebnisse",
 	"readerexperiments-semanticsearch-preference": "Wählen deine Suchschnittstelle",
 	"readerexperiments-semanticsearch-preference-help": "Es stehen mehrere Oberflächen zur Anzeige der Suchergebnisse zur Verfügung. Wähle hier die von dir bevorzugte aus.",
@@ -102,8 +106,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Sorge dafür, dass Wikipedia in deinen Google-Suchergebnissen weiterhin angezeigt wird",
 	"readerexperiments-preferredsources-dialog-body": "Lege Wert auf zuverlässige Informationen, die von Menschen auf ihre Richtigkeit überprüft wurden. Wähle Wikipedia als bevorzugte Quelle bei Google.",
 	"readerexperiments-preferredsources-dialog-action": "Wikipedia auswählen",
-	"readerexperiments-preferredsources-dialog-dismiss": "Nicht wieder anzeigen",
-	"readerexperiments-readaloud-unavailable-title": "Audio nicht verfügbar",
-	"readerexperiments-readaloud-unavailable-description": "Die Audioaufnahme zu diesem Artikel ist noch nicht verfügbar. Klicke unten, um weitere Wikipedia-Artikel mit Audioaufnahmen zu finden.",
-	"readerexperiments-readaloud-view-articles": "Audiobeiträge anzeigen"
+	"readerexperiments-preferredsources-dialog-dismiss": "Nicht wieder anzeigen"
 }

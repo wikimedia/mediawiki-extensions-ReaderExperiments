@@ -51,6 +51,9 @@
 	"readerexperiments-readaloud-speed-button-label": "$1×",
 	"readerexperiments-readaloud-title": "Tryb słuchania",
 	"readerexperiments-readaloud-try": "Wypróbuj tryb słuchania",
+	"readerexperiments-readaloud-unavailable-title": "Nagranie niedostępne",
+	"readerexperiments-readaloud-unavailable-description": "Nagranie tego artykułu nie jest jeszcze dostępne. Kliknij poniżej, aby znaleźć inne artykuły w Wikipedii z nagraniami.",
+	"readerexperiments-readaloud-view-articles": "Zobacz artykuły z nagraniami",
 	"readerexperiments-semanticsearch-title": "Wyniki wyszukiwania",
 	"readerexperiments-semanticsearch-preference": "Wybierz swój interfejs wyszukiwania",
 	"readerexperiments-semanticsearch-preference-help": "Dostępnych jest kilka interfejsów do wyświetlania wyników wyszukiwania. Wybierz, który preferujesz.",
@@ -104,8 +107,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Pokazuj Wikipedię w wynikach wyszukiwania Google",
 	"readerexperiments-preferredsources-dialog-body": "Stawiaj na rzetelne informacje, które zostały zweryfikowane przez ludzi. Wybierz Wikipedię jako preferowane źródło w wyszukiwarce Google.",
 	"readerexperiments-preferredsources-dialog-action": "Wybierz Wikipedię",
-	"readerexperiments-preferredsources-dialog-dismiss": "Nie pokazuj ponownie",
-	"readerexperiments-readaloud-unavailable-title": "Nagranie niedostępne",
-	"readerexperiments-readaloud-unavailable-description": "Nagranie tego artykułu nie jest jeszcze dostępne. Kliknij poniżej, aby znaleźć inne artykuły w Wikipedii z nagraniami.",
-	"readerexperiments-readaloud-view-articles": "Zobacz artykuły z nagraniami"
+	"readerexperiments-preferredsources-dialog-dismiss": "Nie pokazuj ponownie"
 }

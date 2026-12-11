@@ -44,12 +44,16 @@
 	"readerexperiments-readaloud-loading": "Soo rarista codka",
 	"readerexperiments-readaloud-pause": "Hakad",
 	"readerexperiments-readaloud-play": "Daar",
+	"readerexperiments-readaloud-playback-error-message": "Waxbaa khaldamay. Fadlan dib u cusboonaysii bogga oo mar kale isku day.",
 	"readerexperiments-readaloud-progress": "Horumarka codka",
 	"readerexperiments-readaloud-seek-backward": "Dib ugu noqo $1 {{PLURAL:$1|ilbiriqsi|ilbiriqsiyo}}",
 	"readerexperiments-readaloud-seek-forward": "Hore ugu bood $1 {{PLURAL:$1|ilbiriqsi|ilbiriqsiyo}}",
 	"readerexperiments-readaloud-speed-button-label": "$1x",
 	"readerexperiments-readaloud-title": "Habka buugga maqalka",
 	"readerexperiments-readaloud-try": "Isku day habka buugga maqalka",
+	"readerexperiments-readaloud-unavailable-title": "Cod lama heli karo",
+	"readerexperiments-readaloud-unavailable-description": "Codka maqaalkaan weli lama heli karo. Guji hoos si aad u hesho maqaallo kale oo Wikipedia ah oo cod leh.",
+	"readerexperiments-readaloud-view-articles": "Eeg maqaallada codka leh",
 	"readerexperiments-semanticsearch-title": "Natiijooyinka raadinta",
 	"readerexperiments-semanticsearch-preference": "Dooro is dhexgalka raadinta",
 	"readerexperiments-semanticsearch-preference-help": "Waxaa jira is dhexgallo badan oo loo heli karo soo bandhigista natiijooyinka raadinta. Dooro si aad u doorato midka aad doorbidayso.",
@@ -103,8 +107,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Wikipedia ka dhig mid ka muuqda raadintaada Google",
 	"readerexperiments-preferredsources-dialog-body": "Mudnaanta sii macluumaadka lagu kalsoonaan karo ee ay dadku xaqiijiyeen. Wikipedia ka dooro ilo aad doorbidayso ee Google.",
 	"readerexperiments-preferredsources-dialog-action": "Dooro Wikipedia",
-	"readerexperiments-preferredsources-dialog-dismiss": "Mar dambe ha tusin",
-	"readerexperiments-readaloud-unavailable-title": "Cod lama heli karo",
-	"readerexperiments-readaloud-unavailable-description": "Codka maqaalkaan weli lama heli karo. Guji hoos si aad u hesho maqaallo kale oo Wikipedia ah oo cod leh.",
-	"readerexperiments-readaloud-view-articles": "Eeg maqaallada codka leh"
+	"readerexperiments-preferredsources-dialog-dismiss": "Mar dambe ha tusin"
 }

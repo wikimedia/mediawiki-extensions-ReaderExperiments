@@ -49,6 +49,9 @@
 	"readerexperiments-readaloud-seek-forward": "Va vanti de $1 {{PLURAL:$1|secondo|secondi}}",
 	"readerexperiments-readaloud-title": "Modałità audiołibro",
 	"readerexperiments-readaloud-try": "Prova ła modałità audiołibro",
+	"readerexperiments-readaloud-unavailable-title": "Audio mìa disponìbiłe",
+	"readerexperiments-readaloud-unavailable-description": "L’audio par sta voze no’l xe ncora disponìbiłe. Struca qua soto par catar altre voze de Wikipedia co audio.",
+	"readerexperiments-readaloud-view-articles": "Varda łe voze co audio",
 	"readerexperiments-semanticsearch-title": "Rizultati de reserca",
 	"readerexperiments-semanticsearch-preference": "Sieji ła to interfasa de reserca",
 	"readerexperiments-semanticsearch-preference-help": "Ghe xe pì interfase disponìbiłi par mostrar i rizultati de reserca. Sełesiona cueła che te preferisi.",
@@ -102,8 +105,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Tien Wikipedia vizìbiłe inte łe to reserche su Google",
 	"readerexperiments-preferredsources-dialog-body": "Dà priorità a informasion afidàbiłi controłà da persone. Sieji Wikipedia cofà fonte preferìa su Google.",
 	"readerexperiments-preferredsources-dialog-action": "Sieji Wikipedia",
-	"readerexperiments-preferredsources-dialog-dismiss": "No mostrar pì",
-	"readerexperiments-readaloud-unavailable-title": "Audio mìa disponìbiłe",
-	"readerexperiments-readaloud-unavailable-description": "L’audio par sta voze no’l xe ncora disponìbiłe. Struca qua soto par catar altre voze de Wikipedia co audio.",
-	"readerexperiments-readaloud-view-articles": "Varda łe voze co audio"
+	"readerexperiments-preferredsources-dialog-dismiss": "No mostrar pì"
 }

@@ -44,11 +44,15 @@
 	"readerexperiments-readaloud-loading": "Audio yüklənir",
 	"readerexperiments-readaloud-pause": "Dayandır",
 	"readerexperiments-readaloud-play": "Oxut",
+	"readerexperiments-readaloud-playback-error-message": "Xəta baş verdi. Zəhmət olmasa, səhifəni yeniləyin və yenidən cəhd edin.",
 	"readerexperiments-readaloud-progress": "Audio irəliləyişi",
 	"readerexperiments-readaloud-seek-backward": "$1 {{PLURAL:$1|saniyə}} geri get",
 	"readerexperiments-readaloud-seek-forward": "$1 {{PLURAL:$1|saniyə}} irəli get",
 	"readerexperiments-readaloud-title": "Audiokitab rejimi",
 	"readerexperiments-readaloud-try": "Audiokitab rejimini yoxla",
+	"readerexperiments-readaloud-unavailable-title": "Audio mövcud deyil",
+	"readerexperiments-readaloud-unavailable-description": "Bu məqalənin audio versiyası hələ mövcud deyil. Audiosu olan Vikipediya məqalələrini tapmaq üçün aşağıdakı linkə klikləyin.",
+	"readerexperiments-readaloud-view-articles": "Audio məqalələrə bax",
 	"readerexperiments-semanticsearch-title": "Axtarış nəticələri",
 	"readerexperiments-semanticsearch-preference": "Axtarış interfeysinizi seçin",
 	"readerexperiments-semanticsearch-preference-help": "Axtarış nəticələrini göstərmək üçün birdən çox interfeys mövcuddur. İstədiyinizi seçmək üçün seçin.",
@@ -102,8 +106,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Google axtarışlarınızda Vikipediyanı görünən saxlayın",
 	"readerexperiments-preferredsources-dialog-body": "İnsanlar tərəfindən fakt yoxlanışından keçirilmiş etibarlı məlumatlara üstünlük verin. Google-da üstünlük verilən mənbə kimi Vikipediyanı seçin.",
 	"readerexperiments-preferredsources-dialog-action": "Vikipediyanı seç",
-	"readerexperiments-preferredsources-dialog-dismiss": "Bir daha göstərmə",
-	"readerexperiments-readaloud-unavailable-title": "Audio mövcud deyil",
-	"readerexperiments-readaloud-unavailable-description": "Bu məqalənin audio versiyası hələ mövcud deyil. Audiosu olan Vikipediya məqalələrini tapmaq üçün aşağıdakı linkə klikləyin.",
-	"readerexperiments-readaloud-view-articles": "Audio məqalələrə bax"
+	"readerexperiments-preferredsources-dialog-dismiss": "Bir daha göstərmə"
 }

@@ -14,10 +14,10 @@
 	"readerexperiments-readaloud-seek-forward": "Preskoči naprej $1 {{PLURAL:$1|sekundo|sekundi|sekunde|sekund}}",
 	"readerexperiments-readaloud-title": "Način zvočne knjige",
 	"readerexperiments-readaloud-try": "Preizkusi način zvočne knjige",
-	"readerexperiments-sharehighlight-toolbar-share": "Deli",
-	"readerexperiments-sharehighlight-dialog-title": "Deli",
-	"readerexperiments-sharehighlight-share": "Deli",
 	"readerexperiments-readaloud-unavailable-title": "Zvok ni na voljo",
 	"readerexperiments-readaloud-unavailable-description": "Zvok za ta članek še ni na voljo. Kliknite spodaj, da poiščete več člankov Wikipedije z zvokom.",
-	"readerexperiments-readaloud-view-articles": "Ogled zvočnih člankov"
+	"readerexperiments-readaloud-view-articles": "Ogled zvočnih člankov",
+	"readerexperiments-sharehighlight-toolbar-share": "Deli",
+	"readerexperiments-sharehighlight-dialog-title": "Deli",
+	"readerexperiments-sharehighlight-share": "Deli"
 }

@@ -50,6 +50,9 @@
 	"readerexperiments-readaloud-speed-button-label": "× $1",
 	"readerexperiments-readaloud-title": "Lectura con acougo",
 	"readerexperiments-readaloud-try": "Probar a lectura con acougo",
+	"readerexperiments-readaloud-unavailable-title": "O son non está dispoñible",
+	"readerexperiments-readaloud-unavailable-description": "O son para este artigo aínda non está dispoñible. Fai clic a continuación para atopar máis artigos da Wikipedia con son.",
+	"readerexperiments-readaloud-view-articles": "Ver os artigos con son",
 	"readerexperiments-semanticsearch-title": "Resultados da busca",
 	"readerexperiments-semanticsearch-preference": "Escolle a túa interface de busca",
 	"readerexperiments-semanticsearch-preference-help": "Hai varias interfaces dispoñibles para mostrar os resultados da busca. Selecciona a que prefiras.",
@@ -103,8 +106,5 @@
 	"readerexperiments-preferredsources-dialog-title": "Mantén a Wikipedia visible nas buscas de Google",
 	"readerexperiments-preferredsources-dialog-body": "Prioriza a información fiable e verificada por humanos. Escolle a Wikipedia como fonte preferida en Google.",
 	"readerexperiments-preferredsources-dialog-action": "Escolle a Wikipedia",
-	"readerexperiments-preferredsources-dialog-dismiss": "Non mostrar de novo",
-	"readerexperiments-readaloud-unavailable-title": "O son non está dispoñible",
-	"readerexperiments-readaloud-unavailable-description": "O son para este artigo aínda non está dispoñible. Fai clic a continuación para atopar máis artigos da Wikipedia con son.",
-	"readerexperiments-readaloud-view-articles": "Ver os artigos con son"
+	"readerexperiments-preferredsources-dialog-dismiss": "Non mostrar de novo"
 }

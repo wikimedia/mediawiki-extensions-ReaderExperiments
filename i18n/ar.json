@@ -50,6 +50,9 @@
 	"readerexperiments-readaloud-progress": "تقدم الصوت",
 	"readerexperiments-readaloud-title": "وضع الكتاب الصوتي",
 	"readerexperiments-readaloud-try": "جرب وضع الكتاب الصوتي",
+	"readerexperiments-readaloud-unavailable-title": "الصوت غير متوفر",
+	"readerexperiments-readaloud-unavailable-description": "لم يتوفر الملف الصوتي لهذه المقالة بعد. انقر أدناه للاطلاع على المزيد من مقالات ويكيبيديا التي تحتوي على ملفات صوتية.",
+	"readerexperiments-readaloud-view-articles": "استمع إلى المقالات الصوتية",
 	"readerexperiments-semanticsearch-title": "نتائج البحث",
 	"readerexperiments-semanticsearch-preference": "اختيار واجهة البحث الخاصة بك",
 	"readerexperiments-semanticsearch-preference-help": "هناك واجهات متعددة متاحة لعرض نتائج البحث. حدد لاختيار المفضلة لديك.",
@@ -103,8 +106,5 @@
 	"readerexperiments-preferredsources-dialog-title": "اجعل ويكيبيديا ظاهرة في نتائج بحثك على جوجل.",
 	"readerexperiments-preferredsources-dialog-body": "أعطِ الأولوية للمعلومات الموثوقة التي تم التحقق من صحتها من قبل البشر. اختر ويكيبيديا كمصدر مفضل على جوجل.",
 	"readerexperiments-preferredsources-dialog-action": "اختر ويكيبيديا",
-	"readerexperiments-preferredsources-dialog-dismiss": "لا تظهر مرة أخرى",
-	"readerexperiments-readaloud-unavailable-title": "الصوت غير متوفر",
-	"readerexperiments-readaloud-unavailable-description": "لم يتوفر الملف الصوتي لهذه المقالة بعد. انقر أدناه للاطلاع على المزيد من مقالات ويكيبيديا التي تحتوي على ملفات صوتية.",
-	"readerexperiments-readaloud-view-articles": "استمع إلى المقالات الصوتية"
+	"readerexperiments-preferredsources-dialog-dismiss": "لا تظهر مرة أخرى"
 }
