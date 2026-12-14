@@ -727,6 +727,21 @@
 				"styles/hideDownload.less"
 			]
 		},
+		"ext.readerExperiments/readAloud.instrumentation": {
+			"localBasePath": "resources/experiments/readAloud",
+			"remoteExtPath": "ReaderExperiments/resources/experiments/readAloud",
+			"packageFiles": [
+				"instrumentation.js",
+				{
+					"name": "readAloudConfig.json",
+					"callback": "MediaWiki\\Extension\\ReaderExperiments\\Experiments\\ReadAloud\\ResourceLoader::getInstrumentationConfig"
+				}
+			],
+			"dependencies": [
+				"ext.testKitchen",
+				"mediawiki.storage"
+			]
+		},
 		"ext.readerExperiments/readAloud": {
 			"localBasePath": "resources/experiments/readAloud",
 			"remoteExtPath": "ReaderExperiments/resources/experiments/readAloud",

@@ -33,16 +33,38 @@ class AudioIndex {
 	) {
 	}
 
+	/** Return true when the index has audio for the article, for any revision. */
+	public function hasArticle( string $wikiId, int $pageId ): bool {
+		$index = $this->getIndex();
+		return ( $index['wiki'] ?? null ) === $wikiId && isset( $index['articles'][$pageId] );
+	}
+
 	/** Return a manifest only when the corpus matches the article's current revision. */
 	public function getManifestPath( string $wikiId, int $pageId, int $revisionId ): ?string {
-		$index = $this->cache->getWithSetCallback(
+		$index = $this->getIndex();
+		$article = $index['articles'][$pageId] ?? null;
+		if ( ( $index['wiki'] ?? null ) !== $wikiId || !$article ||
+			$revisionId <= 0 || $article['revision'] !== $revisionId
+		) {
+			return null;
+		}
+		return $article['manifest'];
+	}
+
+	/**
+	 * Return the cached index. The value is an empty array when the index is unavailable.
+	 *
+	 * @return array{wiki?: string, articles?: array<int, array{revision: int, manifest: string}>}
+	 */
+	private function getIndex(): array {
+		return $this->cache->getWithSetCallback(
 			$this->cache->makeGlobalKey( 'ReaderExperiments', 'read-aloud-index', 'v1' ),
 			$this->cache::TTL_HOUR,
 			function ( $oldValue, &$ttl ) {
 				$response = $this->httpRequestFactory->get(
 					self::BASE_URL . 'index.json',
 					[ 'timeout' => 5 ],
-					self::class . '::getManifestPath'
+					self::class . '::getIndex'
 				);
 				$data = $response === null ? null : json_decode( $response, true );
 				if ( !is_array( $data ) || ( $data['schema_version'] ?? null ) !== 1 ||
@@ -72,12 +94,5 @@ class AudioIndex {
 				'busyValue' => [],
 			]
 		);
-		$article = $index['articles'][$pageId] ?? null;
-		if ( ( $index['wiki'] ?? null ) !== $wikiId || !$article ||
-			$revisionId <= 0 || $article['revision'] !== $revisionId
-		) {
-			return null;
-		}
-		return $article['manifest'];
 	}
 }
