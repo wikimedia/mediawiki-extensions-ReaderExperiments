@@ -46,6 +46,7 @@
 	"readerexperiments-readaloud-play": "Oxut",
 	"readerexperiments-readaloud-playback-error-message": "Xəta baş verdi. Zəhmət olmasa, səhifəni yeniləyin və yenidən cəhd edin.",
 	"readerexperiments-readaloud-progress": "Audio irəliləyişi",
+	"readerexperiments-readaloud-return-to-reading": "$1 bölməsino oxumağa qayıt",
 	"readerexperiments-readaloud-seek-backward": "$1 {{PLURAL:$1|saniyə}} geri get",
 	"readerexperiments-readaloud-seek-forward": "$1 {{PLURAL:$1|saniyə}} irəli get",
 	"readerexperiments-readaloud-title": "Audiokitab rejimi",

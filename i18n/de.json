@@ -46,6 +46,7 @@
 	"readerexperiments-readaloud-play": "Wiedergabe",
 	"readerexperiments-readaloud-playback-error-message": "Es ist ein Fehler aufgetreten. Bitte aktualisiere die Seite und versuche es erneut.",
 	"readerexperiments-readaloud-progress": "Audiofortschritt",
+	"readerexperiments-readaloud-return-to-reading": "Zurück zum Lesen von $1",
 	"readerexperiments-readaloud-seek-backward": "$1 {{PLURAL:$1|Sekunde|Sekunden}} zurückspringen",
 	"readerexperiments-readaloud-seek-forward": "$1 {{PLURAL:$1|Sekunde|Sekunden}} vorspringen",
 	"readerexperiments-readaloud-title": "Audiobook-Modus",

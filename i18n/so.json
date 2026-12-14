@@ -46,6 +46,7 @@
 	"readerexperiments-readaloud-play": "Daar",
 	"readerexperiments-readaloud-playback-error-message": "Waxbaa khaldamay. Fadlan dib u cusboonaysii bogga oo mar kale isku day.",
 	"readerexperiments-readaloud-progress": "Horumarka codka",
+	"readerexperiments-readaloud-return-to-reading": "Ku noqo akhrinta $1",
 	"readerexperiments-readaloud-seek-backward": "Dib ugu noqo $1 {{PLURAL:$1|ilbiriqsi|ilbiriqsiyo}}",
 	"readerexperiments-readaloud-seek-forward": "Hore ugu bood $1 {{PLURAL:$1|ilbiriqsi|ilbiriqsiyo}}",
 	"readerexperiments-readaloud-speed-button-label": "$1x",
