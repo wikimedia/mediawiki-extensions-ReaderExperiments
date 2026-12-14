@@ -720,6 +720,13 @@
 				"readerexperiments-preferredsources-dialog-dismiss"
 			]
 		},
+		"ext.readerExperiments/readAloud.styles": {
+			"localBasePath": "resources/experiments/readAloud",
+			"remoteExtPath": "ReaderExperiments/resources/experiments/readAloud",
+			"styles": [
+				"styles/hideDownload.less"
+			]
+		},
 		"ext.readerExperiments/readAloud": {
 			"localBasePath": "resources/experiments/readAloud",
 			"remoteExtPath": "ReaderExperiments/resources/experiments/readAloud",

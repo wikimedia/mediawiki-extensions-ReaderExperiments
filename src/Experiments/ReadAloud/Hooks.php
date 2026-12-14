@@ -61,6 +61,12 @@ class Hooks implements BeforePageDisplayHook {
 			self::EXPERIMENT_NAME
 		);
 
+		// Hide the Minerva download button in both control and treatment. This
+		// prevents the toolbar from flashing the download button before it is hidden.
+		if ( $experiment->getAssignedGroup() !== null ) {
+			$out->addModuleStyles( 'ext.readerExperiments/readAloud.styles' );
+		}
+
 		if ( $experiment->isAssignedGroup( self::GROUP_NAME ) ) {
 			$revisionId = $out->getRevisionId();
 			// Audio is unavailable when the displayed revision is unknown, because
