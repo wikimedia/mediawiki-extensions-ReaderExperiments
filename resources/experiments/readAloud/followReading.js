@@ -40,13 +40,22 @@ function shouldCenterReadingWord( range, rect, isInitialMatch, viewportBottom ) 
 }
 
 function disableFollowingAfterUnexpectedScroll( state ) {
-	if ( Math.abs( window.scrollY - state.expectedScroll ) > 1 ) {
+	if ( !state.scrolling && Math.abs( window.scrollY - state.expectedScroll ) > 1 ) {
 		state.enabled = false;
 	}
 }
 
+function finishReadingScroll( state ) {
+	clearTimeout( state.scrollTimer );
+	if ( state.scrolling ) {
+		state.scrolling = false;
+		// The browser may clamp the destination at the end of the page.
+		state.expectedScroll = window.scrollY;
+	}
+}
+
 function scrollToReadingWordIfNeeded( state, range ) {
-	if ( !range || !state.enabled ) {
+	if ( !range || !state.enabled || state.scrolling ) {
 		return;
 	}
 	const rect = range.getBoundingClientRect();
@@ -59,8 +68,15 @@ function scrollToReadingWordIfNeeded( state, range ) {
 	state.initial = false;
 	const wordCenter = window.scrollY + rect.top + rect.height / 2;
 	const scrollTop = Math.max( 0, wordCenter - viewportBottom / 2 );
-	window.scrollTo( { top: scrollTop, behavior: 'instant' } );
+	state.scrolling = true;
+	// Also release a clamped scroll that produces no scroll events.
+	state.scrollTimer = setTimeout( () => finishReadingScroll( state ), 150 );
+	window.scrollTo( { top: scrollTop, behavior: 'smooth' } );
 	state.expectedScroll = window.scrollY;
+	// No animation is needed when already at the destination.
+	if ( Math.abs( window.scrollY - scrollTop ) <= 1 ) {
+		finishReadingScroll( state );
+	}
 }
 
 function isRangeVisible( range ) {
@@ -100,10 +116,41 @@ function followReading() {
 		initial: true,
 		disposed: false,
 		range: null,
+		scrolling: false,
 		expectedScroll: window.scrollY
 	};
-	const onScroll = disableFollowingAfterUnexpectedScroll.bind( null, state );
+	const finishScroll = finishReadingScroll.bind( null, state );
+	const onScroll = () => {
+		if ( state.scrolling ) {
+			// Fallback for browsers without scrollend support.
+			clearTimeout( state.scrollTimer );
+			state.scrollTimer = setTimeout( finishScroll, 150 );
+		} else {
+			disableFollowingAfterUnexpectedScroll( state );
+		}
+	};
+	const interruptScroll = () => {
+		finishScroll();
+		state.enabled = false;
+	};
+	const onKeyDown = ( event ) => {
+		const target = event.target;
+		if ( event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+			( target.closest && target.closest(
+				'input, textarea, select, button, [contenteditable]'
+			) )
+		) {
+			return;
+		}
+		if ( [ 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ' ].includes( event.key ) ) {
+			interruptScroll();
+		}
+	};
 	window.addEventListener( 'scroll', onScroll, { passive: true } );
+	window.addEventListener( 'scrollend', finishScroll );
+	window.addEventListener( 'wheel', interruptScroll, { passive: true } );
+	window.addEventListener( 'touchmove', interruptScroll, { passive: true } );
+	window.addEventListener( 'keydown', onKeyDown );
 	return {
 		update( range ) {
 			disableFollowingAfterUnexpectedScroll( state );
@@ -116,7 +163,12 @@ function followReading() {
 		destroy() {
 			state.disposed = true;
 			state.enabled = false;
+			clearTimeout( state.scrollTimer );
 			window.removeEventListener( 'scroll', onScroll );
+			window.removeEventListener( 'scrollend', finishScroll );
+			window.removeEventListener( 'wheel', interruptScroll );
+			window.removeEventListener( 'touchmove', interruptScroll );
+			window.removeEventListener( 'keydown', onKeyDown );
 		}
 	};
 }

@@ -31,14 +31,14 @@ describe( 'ReadAloud viewport following', () => {
 
 	test( 'centers initially, waits until three lines remain, then centers that line', () => {
 		update();
-		expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 210, behavior: 'instant' } );
+		expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 210, behavior: 'smooth' } );
 		window.dispatchEvent( new Event( 'scroll' ) );
 		top = 720;
 		update();
 		expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
 		top = 740;
 		update();
-		expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 560, behavior: 'instant' } );
+		expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 560, behavior: 'smooth' } );
 	} );
 
 	test( 'scrolls on the third line above the toolbar, before the last visible line', () => {
@@ -50,14 +50,14 @@ describe( 'ReadAloud viewport following', () => {
 		} );
 		try {
 			update();
-			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 260, behavior: 'instant' } );
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 260, behavior: 'smooth' } );
 			top = 620;
 			update();
 			expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
 			// This line ends at 660; two more 20px lines fit above the toolbar.
 			top = 640;
 			update();
-			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 560, behavior: 'instant' } );
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 560, behavior: 'smooth' } );
 		} finally {
 			toolbar.remove();
 		}
@@ -73,7 +73,56 @@ describe( 'ReadAloud viewport following', () => {
 		top = 700;
 		update();
 		expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
-		expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 520, behavior: 'instant' } );
+		expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 520, behavior: 'smooth' } );
+	} );
+
+	describe( 'while a smooth scroll is in progress', () => {
+		beforeEach( () => {
+			jest.useFakeTimers();
+			window.scrollTo.mockImplementation( () => {} );
+		} );
+		afterEach( () => {
+			jest.useRealTimers();
+		} );
+
+		test( 'ignores intermediate positions and does not restart the animation', () => {
+			update();
+			for ( const position of [ 50, 100, 150 ] ) {
+				window.scrollY = position;
+				window.dispatchEvent( new Event( 'scroll' ) );
+				top = 780;
+				update();
+			}
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
+			window.scrollY = 210;
+			window.dispatchEvent( new Event( 'scrollend' ) );
+			update();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		test( 'continues after scroll events settle without scrollend', () => {
+			update();
+			window.scrollY = 180;
+			window.dispatchEvent( new Event( 'scroll' ) );
+			jest.advanceTimersByTime( 150 );
+			top = 780;
+			update();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		test.each( [ 'wheel', 'touchmove', 'keydown' ] )( '%s interrupts following', ( type ) => {
+			update();
+			window.dispatchEvent( type === 'keydown' ?
+				new KeyboardEvent( type, { key: 'PageDown' } ) : new Event( type ) );
+			window.scrollY = 100;
+			window.dispatchEvent( new Event( 'scroll' ) );
+			window.dispatchEvent( new Event( 'scrollend' ) );
+			top = 780;
+			update();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 1 );
+			follower.resume();
+			expect( window.scrollTo ).toHaveBeenCalledTimes( 2 );
+		} );
 	} );
 
 	test( 'manual scrolling disables following for the session', () => {
@@ -104,7 +153,7 @@ describe( 'ReadAloud viewport following', () => {
 	test( 'does not scroll above the start of the page', () => {
 		top = 100;
 		update();
-		expect( window.scrollTo ).toHaveBeenCalledWith( { top: 0, behavior: 'instant' } );
+		expect( window.scrollTo ).toHaveBeenCalledWith( { top: 0, behavior: 'smooth' } );
 	} );
 
 	test( 'stops following on disposal and resets for a new session', () => {
@@ -123,7 +172,7 @@ describe( 'ReadAloud viewport following', () => {
 			window.dispatchEvent( new Event( 'scroll' ) );
 			top = 100;
 			follower.resume();
-			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 210, behavior: 'instant' } );
+			expect( window.scrollTo ).toHaveBeenLastCalledWith( { top: 210, behavior: 'smooth' } );
 			top = 780;
 			update();
 			expect( window.scrollTo ).toHaveBeenCalledTimes( 3 );
