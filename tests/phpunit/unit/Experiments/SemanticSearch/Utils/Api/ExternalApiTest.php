@@ -4,6 +4,8 @@ namespace MediaWiki\Extension\ReaderExperiments\Tests\Unit\Experiments\SemanticS
 
 use MediaWiki\Extension\ReaderExperiments\Experiments\SemanticSearch\Utils\Api\Exception;
 use MediaWiki\Extension\ReaderExperiments\Experiments\SemanticSearch\Utils\Api\ExternalApi;
+use MediaWiki\Http\HttpRequestFactory;
+use MediaWiki\Http\MWHttpRequest;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Request\WebRequest;
 use MediaWikiUnitTestCase;
@@ -162,5 +164,34 @@ class ExternalApiTest extends MediaWikiUnitTestCase {
 		if ( is_string( $url ) ) {
 			$this->assertEquals( $expect, $url );
 		}
+	}
+
+	public static function provideSearchIdHeader(): array {
+		return [
+			'header set by the remote search backend' => [ 'abc123' ],
+			'no header' => [ null ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideSearchIdHeader
+	 * @covers ::execute
+	 */
+	public function testExecuteCopiesSearchIdHeader( ?string $searchId ) {
+		$httpRequest = $this->createMock( MWHttpRequest::class );
+		$httpRequest->method( 'getStatus' )->willReturn( 200 );
+		$httpRequest->method( 'getContent' )->willReturn( '{"query":{}}' );
+		$httpRequest->method( 'getResponseHeader' )
+			->with( 'X-Search-ID' )
+			->willReturn( $searchId );
+		$httpRequestFactory = $this->createMock( HttpRequestFactory::class );
+		$httpRequestFactory->method( 'create' )->willReturn( $httpRequest );
+
+		$api = new ExternalApi( $httpRequestFactory, 'https://en.wikipedia.org/w/api.php' );
+		$request = new FauxRequest();
+		$request->setRequestURL( '?action=query' );
+
+		$this->assertSame( [ 'query' => [] ], $api->execute( $request ) );
+		$this->assertSame( $searchId, $request->response()->getHeader( 'X-Search-ID' ) );
 	}
 }

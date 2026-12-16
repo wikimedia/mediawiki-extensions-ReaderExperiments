@@ -100,6 +100,13 @@ readonly class ExternalApi implements ActionApi, RestApi {
 			);
 		}
 
+		// The search backend sets a search ID header on its response. Copy it
+		// to the response of the request, as InternalActionApi does.
+		$searchId = $httpRequest->getResponseHeader( 'X-Search-ID' );
+		if ( $searchId !== null ) {
+			$request->response()->header( "X-Search-ID: $searchId" );
+		}
+
 		$data = $httpRequest->getContent();
 		return json_decode( $data, true ) ?: [];
 	}

@@ -119,6 +119,11 @@ class GetSemanticSearch extends Handler {
 			);
 		}
 
+		// The search backend sets a search ID header on the response of the
+		// FauxRequest. Keep it, so that the caller can correlate its events
+		// with this search request.
+		$searchId = $request->response()->getHeader( 'X-Search-ID' );
+
 		if ( isset( $response['error'] ) ) {
 			throw new HttpException(
 				$response['error']['info'] ?? '',
@@ -174,12 +179,16 @@ class GetSemanticSearch extends Handler {
 			$results
 		);
 
-		return $this->getResponseFactory()->createJson( [
+		$restResponse = $this->getResponseFactory()->createJson( [
 			'results' => $results,
 			'info' => $response['query']['searchinfo'] ?? [],
 			'continue' => $response['continue']['gsroffset'] ?? null,
 			'warnings' => $response['warnings']['search']['warnings'] ?? null,
 		] );
+		if ( $searchId !== null ) {
+			$restResponse->setHeader( 'X-Search-ID', $searchId );
+		}
+		return $restResponse;
 	}
 
 	/**

@@ -291,4 +291,43 @@ class GetSemanticSearchTest extends MediaWikiUnitTestCase {
 		$this->expectExceptionCode( 404 );
 		$handler->execute();
 	}
+
+	/** @dataProvider provideSearchIdHeader */
+	public function testPropagatesSearchIdHeader( ?string $searchId ): void {
+		$actionApi = $this->createMock(
+			\MediaWiki\Extension\ReaderExperiments\Experiments\SemanticSearch\Utils\Api\ActionApi::class
+		);
+		$restApi = $this->createMock(
+			\MediaWiki\Extension\ReaderExperiments\Experiments\SemanticSearch\Utils\Api\RestApi::class
+		);
+		$engine = $this->getMockBuilder( GetSemanticSearch::class )
+			->setConstructorArgs( [
+				$actionApi, $restApi, new HashConfig( [ 'ReaderExperimentsSemanticSearchEnabled' => true ] ),
+				$this->createMock( \MediaWiki\Language\Language::class ), $this->newInspector( null ),
+			] )
+			->onlyMethods( [ 'getValidatedParams', 'getResponseFactory' ] )->getMock();
+		$engine->method( 'getValidatedParams' )->willReturn( [
+			'type' => 'lexical', 'term' => 'cats', 'namespace' => [ NS_MAIN ],
+			'limit' => 20, 'continue' => 0, 'sort' => 'relevance', 'uselang' => 'en', 'data' => [],
+		] );
+		$engine->method( 'getResponseFactory' )->willReturn( $this->newResponseFactory() );
+		$actionApi->method( 'execute' )
+			->willReturnCallback( static function ( $request ) use ( $searchId ) {
+				if ( $searchId !== null ) {
+					$request->response()->header( "X-Search-ID: $searchId" );
+				}
+				return [ 'query' => [ 'pages' => [] ] ];
+			} );
+
+		$response = $engine->execute();
+		$this->assertSame(
+			$searchId === null ? [] : [ $searchId ],
+			$response->getHeader( 'X-Search-ID' )
+		);
+	}
+
+	public static function provideSearchIdHeader(): iterable {
+		yield 'header set by the search backend' => [ 'abc123' ];
+		yield 'no header' => [ null ];
+	}
 }
