@@ -1,98 +1,72 @@
 <?php
 
 /**
- * Checks whether an article has up-to-date audio.
+ * Checks whether an article is in the audio corpus.
  *
  * The audio and its article list (index.json) are hosted at:
  * https://analytics.wikimedia.org/published/datasets/ml/tts/experiment-v2/
  *
- * We cache the list on the server for one hour so we don't download it on every
- * page view. If the download fails or the data is invalid, we wait five minutes
- * before trying again. Concurrent requests reuse the stale value during refresh,
- * or treat audio as unavailable while the first request fills an empty cache.
+ * The corpus is a fixed set of articles, so the page IDs are shipped in
+ * audioIndex.json. Checking it does not make HTTP requests during page
+ * views (T447688).
  *
- * If the audio matches the article's latest revision, return the path to its
- * playback instructions (manifest). Otherwise, return null so the page can
- * show "Audio not available".
+ * Whether the audio matches the article's current revision (freshness) is
+ * checked in the browser, when the reader clicks the speaker button.
  *
  * @file
  */
 
 namespace MediaWiki\Extension\ReaderExperiments\Experiments\ReadAloud;
 
-use MediaWiki\Http\HttpRequestFactory;
-use WANObjectCache;
-
-/** Cached metadata shared by all read-aloud page views. */
+/** Page IDs of the articles in the audio corpus. */
 class AudioIndex {
 	public const BASE_URL = 'https://analytics.wikimedia.org/published/datasets/ml/tts/experiment-v2/';
+	public const INDEX_FILE = __DIR__ . '/audioIndex.json';
+
+	/** @var array<int, true>|null Page IDs as keys, loaded on first use. */
+	private ?array $pageIds = null;
+	private ?string $wikiId = null;
 
 	public function __construct(
-		private WANObjectCache $cache,
-		private HttpRequestFactory $httpRequestFactory
+		private string $indexFile = self::INDEX_FILE
 	) {
 	}
 
-	/** Return true when the index has audio for the article, for any revision. */
+	/** Return true when the corpus has audio for the article, for any revision. */
 	public function hasArticle( string $wikiId, int $pageId ): bool {
-		$index = $this->getIndex();
-		return ( $index['wiki'] ?? null ) === $wikiId && isset( $index['articles'][$pageId] );
-	}
-
-	/** Return a manifest only when the corpus matches the article's current revision. */
-	public function getManifestPath( string $wikiId, int $pageId, int $revisionId ): ?string {
-		$index = $this->getIndex();
-		$article = $index['articles'][$pageId] ?? null;
-		if ( ( $index['wiki'] ?? null ) !== $wikiId || !$article ||
-			$revisionId <= 0 || $article['revision'] !== $revisionId
-		) {
-			return null;
-		}
-		return $article['manifest'];
+		$this->load();
+		return $this->wikiId === $wikiId && isset( $this->pageIds[$pageId] );
 	}
 
 	/**
-	 * Return the cached index. The value is an empty array when the index is unavailable.
-	 *
-	 * @return array{wiki?: string, articles?: array<int, array{revision: int, manifest: string}>}
+	 * Return where the revision's manifest would be, when the article is in the
+	 * corpus. The manifest exists only if the audio was generated for this
+	 * revision, which the browser checks by requesting it.
 	 */
-	private function getIndex(): array {
-		return $this->cache->getWithSetCallback(
-			$this->cache->makeGlobalKey( 'ReaderExperiments', 'read-aloud-index', 'v1' ),
-			$this->cache::TTL_HOUR,
-			function ( $oldValue, &$ttl ) {
-				$response = $this->httpRequestFactory->get(
-					self::BASE_URL . 'index.json',
-					[ 'timeout' => 5 ],
-					self::class . '::getIndex'
-				);
-				$data = $response === null ? null : json_decode( $response, true );
-				if ( !is_array( $data ) || ( $data['schema_version'] ?? null ) !== 1 ||
-					!is_string( $data['wiki_id'] ?? null ) || !is_array( $data['articles'] ?? null )
-				) {
-					// Cache failures too, so an outage does not cause a request on every view.
-					$ttl = $this->cache::TTL_MINUTE * 5;
-					return [];
-				}
-				$articles = [];
-				foreach ( $data['articles'] as $article ) {
-					$page = $article['page_id'] ?? null;
-					$revision = $article['rev_id'] ?? null;
-					$manifest = $article['manifest'] ?? null;
-					if ( !is_int( $page ) || $page <= 0 || !is_int( $revision ) || $revision <= 0 ||
-						$manifest !== $data['wiki_id'] . "/$page/$revision/manifest.json"
-					) {
-						continue;
-					}
-					// Omit section metadata to keep the shared cache value small.
-					$articles[$page] = [ 'revision' => $revision, 'manifest' => $manifest ];
-				}
-				return [ 'wiki' => $data['wiki_id'], 'articles' => $articles ];
-			},
-			[
-				'lockTSE' => 30,
-				'busyValue' => [],
-			]
-		);
+	public function getManifestPath( string $wikiId, int $pageId, int $revisionId ): ?string {
+		if ( $revisionId <= 0 || !$this->hasArticle( $wikiId, $pageId ) ) {
+			return null;
+		}
+		return "$wikiId/$pageId/$revisionId/manifest.json";
+	}
+
+	private function load(): void {
+		if ( $this->pageIds !== null ) {
+			return;
+		}
+		$this->pageIds = [];
+		$json = file_get_contents( $this->indexFile );
+		$data = $json === false ? null : json_decode( $json, true );
+		if ( !is_array( $data ) || !is_string( $data['wiki_id'] ?? null ) ||
+			!is_array( $data['page_ids'] ?? null )
+		) {
+			return;
+		}
+		$this->wikiId = $data['wiki_id'];
+		foreach ( $data['page_ids'] as $pageId ) {
+			if ( is_int( $pageId ) && $pageId > 0 ) {
+				$this->pageIds[$pageId] = true;
+			}
+		}
 	}
 }

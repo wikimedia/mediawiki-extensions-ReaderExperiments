@@ -6,9 +6,13 @@
 		quiet
 		size="large"
 		:aria-label="$i18n( 'readerexperiments-readaloud-title' ).text()"
+		:aria-busy="isChecking"
 		@update:model-value="toggle"
 	>
-		<cdx-icon :icon="cdxIconVolumeUp"></cdx-icon>
+		<cdx-progress-indicator v-if="isChecking">
+			{{ $i18n( 'readerexperiments-readaloud-loading' ).text() }}
+		</cdx-progress-indicator>
+		<cdx-icon v-else :icon="cdxIconVolumeUp"></cdx-icon>
 	</cdx-toggle-button>
 	<cdx-popover
 		:anchor="speaker"
@@ -121,7 +125,13 @@ const {
 	onBeforeUnmount,
 	inject
 } = require( 'vue' );
-const { CdxButton, CdxToggleButton, CdxIcon, CdxPopover } = require( '@wikimedia/codex' );
+const {
+	CdxButton,
+	CdxToggleButton,
+	CdxIcon,
+	CdxPopover,
+	CdxProgressIndicator
+} = require( '@wikimedia/codex' );
 const { cdxIconVolumeUp, cdxIconClose } = require( './readAloudIcons.json' );
 const SEEN_KEY = 'mw.readerExperiments.readAloud.coachMarkSeen';
 const SEEK_OFFSET_SECONDS = 30;
@@ -133,7 +143,15 @@ const { followReading } = require( './followReading.js' );
 // @vue/component
 module.exports = exports = defineComponent( {
 	name: 'ReadAloud',
-	components: { CdxButton, CdxToggleButton, CdxIcon, CdxPopover, AudioSet, PlaybackToolbar },
+	components: {
+		CdxButton,
+		CdxToggleButton,
+		CdxIcon,
+		CdxPopover,
+		CdxProgressIndicator,
+		AudioSet,
+		PlaybackToolbar
+	},
 	props: {
 		ttsBaseUri: {
 			type: String,
@@ -159,9 +177,15 @@ module.exports = exports = defineComponent( {
 		const duration = ref( 0 );
 		const buffered = ref( 0 );
 		const isVisible = ref( false );
+		// True while requesting the manifest, before the player opens. Shows a
+		// loading state while checking whether audio exists for this revision.
+		const isChecking = ref( false );
 		const manifest = ref( null );
 		const hasError = ref( false );
 		let loadId = 0;
+		// Set when the server reports that the manifest does not exist, so later
+		// clicks on this page show "unavailable" without requesting it again.
+		let isManifestMissing = false;
 		const audioSet = computed( () => ( manifest.value && manifest.value.sections || [] ).map( ( section ) => props.ttsBaseUri + section.audio.key ) );
 		const activeSectionIndex = ref( 0 );
 		const sectionTitle = computed( () => {
@@ -310,6 +334,7 @@ module.exports = exports = defineComponent( {
 			manifest.value = null;
 			currentTime.value = 0;
 			isVisible.value = false;
+			isChecking.value = false;
 		}
 
 		/**
@@ -340,12 +365,29 @@ module.exports = exports = defineComponent( {
 		}
 
 		/**
-		 * Load the audio source.
+		 * Request the manifest. This checks that audio exists for the
+		 * displayed revision (T447688).
 		 *
 		 * @param {string} manifestPath
-		 * @param {number} requestId
+		 * @return {Promise<Object>} Rejects when the audio is unavailable.
 		 */
-		async function load( manifestPath, requestId ) {
+		async function fetchManifest( manifestPath ) {
+			const response = await fetch( props.ttsBaseUri + manifestPath );
+			if ( response.status === 404 ) {
+				isManifestMissing = true;
+			}
+			if ( !response.ok ) {
+				throw new Error( 'Unable to load audio manifest' );
+			}
+			return response.json();
+		}
+
+		/**
+		 * Load the audio source.
+		 *
+		 * @param {Object} data The manifest
+		 */
+		function load( data ) {
 			currentTime.value = 0;
 			duration.value = 0;
 			buffered.value = 0;
@@ -353,16 +395,8 @@ module.exports = exports = defineComponent( {
 			isLoading.value = true;
 			activeSectionIndex.value = 0;
 			hasError.value = false;
-
-			const response = await fetch( props.ttsBaseUri + manifestPath );
-			if ( !response.ok ) {
-				throw new Error( 'Unable to load audio manifest' );
-			}
-			const data = await response.json();
-			if ( requestId === loadId ) {
-				manifest.value = data;
-				createHighlighterForSections( data.sections || [] );
-			}
+			manifest.value = data;
+			createHighlighterForSections( data.sections || [] );
 		}
 
 		const showCoachMark = ref( false );
@@ -407,31 +441,39 @@ module.exports = exports = defineComponent( {
 
 		async function start() {
 			dismissAndFocus();
-			if ( isVisible.value || showUnavailable.value ) {
+			if ( isVisible.value || isChecking.value || showUnavailable.value ) {
 				onClose();
 				showUnavailable.value = false;
 				return;
 			}
-			if ( !props.manifestPath ) {
+			if ( !props.manifestPath || isManifestMissing ) {
 				showUnavailable.value = true;
 				return;
 			}
 			showUnavailable.value = false;
 			mw.storage.set( SEEN_KEY, '1' );
-			// Playback (T434890) can subscribe to either entry point here.
-			mw.hook( 'ext.readerExperiments.readAloud.start' ).fire();
-			isVisible.value = true;
 			const requestId = ++loadId;
+			isChecking.value = true;
 
+			let data;
 			try {
-				await load( props.manifestPath, requestId );
+				data = await fetchManifest( props.manifestPath );
 			} catch ( e ) {
 				if ( requestId !== loadId ) {
 					return;
 				}
-				onClose();
+				isChecking.value = false;
 				showUnavailable.value = true;
+				return;
 			}
+			if ( requestId !== loadId ) {
+				return;
+			}
+			isChecking.value = false;
+			// Playback (T434890) can subscribe to either entry point here.
+			mw.hook( 'ext.readerExperiments.readAloud.start' ).fire();
+			isVisible.value = true;
+			load( data );
 		}
 
 		function toggle( isPressed ) {
@@ -452,6 +494,7 @@ module.exports = exports = defineComponent( {
 			currentTime,
 			duration,
 			isVisible,
+			isChecking,
 			audioSet,
 			onDurationChange,
 			onTimeUpdate,

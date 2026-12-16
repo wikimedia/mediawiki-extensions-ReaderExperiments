@@ -1,0 +1,4 @@
+{
+	"wiki_id": "testwiki",
+	"page_ids": [ 42, 43, "44", -1 ]
+}

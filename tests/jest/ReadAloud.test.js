@@ -114,6 +114,7 @@ describe( 'Read aloud entry point', () => {
 			document.querySelector( '.cdx-popover__footer__primary-action' ).click();
 			await nextTick();
 		}
+		await flushPromises();
 		expect( mw.hook ).toHaveBeenCalledWith( 'ext.readerExperiments.readAloud.start' );
 		expect( mw.hook().fire ).toHaveBeenCalled();
 		expect( wrapper.findComponent( CdxPopover ).props( 'open' ) ).toBe( false );
@@ -207,9 +208,79 @@ describe( 'Read aloud entry point', () => {
 		expect( mockResume ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	test( 'shows a loading state while checking for audio', async () => {
+		let finish;
+		global.fetch = jest.fn( () => new Promise( ( resolve ) => {
+			finish = () => resolve( {
+				ok: true,
+				json: async () => ( { sections: [ { audio: { key: 'audio.mp3' } } ] } )
+			} );
+		} ) );
+		await render();
+		const speaker = wrapper.get( 'button' );
+		await speaker.trigger( 'click' );
+
+		expect( speaker.find( '.cdx-progress-indicator' ).exists() ).toBe( true );
+		expect( speaker.attributes( 'aria-busy' ) ).toBe( 'true' );
+		expect( wrapper.vm.isVisible ).toBe( false );
+		expect( wrapper.vm.showUnavailable ).toBe( false );
+
+		finish();
+		await flushPromises();
+		expect( speaker.find( '.cdx-progress-indicator' ).exists() ).toBe( false );
+		expect( speaker.attributes( 'aria-busy' ) ).toBe( 'false' );
+		expect( wrapper.vm.isVisible ).toBe( true );
+		expect( global.fetch ).toHaveBeenCalledWith( './files/readAloud/tts-v2/manifest.json' );
+	} );
+
+	test( 'does not request a manifest outside the corpus', async () => {
+		global.fetch = jest.fn();
+		await render();
+		await wrapper.setProps( { manifestPath: null } );
+		await wrapper.get( 'button' ).trigger( 'click' );
+		expect( wrapper.vm.showUnavailable ).toBe( true );
+		expect( wrapper.vm.isChecking ).toBe( false );
+		expect( global.fetch ).not.toHaveBeenCalled();
+	} );
+
+	test( 'shows unavailable and stops requesting when the manifest does not exist', async () => {
+		global.fetch = jest.fn( () => Promise.resolve( { ok: false, status: 404 } ) );
+		await render();
+		const speaker = wrapper.get( 'button' );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( wrapper.vm.isChecking ).toBe( false );
+		expect( wrapper.vm.isVisible ).toBe( false );
+		expect( wrapper.vm.showUnavailable ).toBe( true );
+		expect( mw.hook ).not.toHaveBeenCalledWith( 'ext.readerExperiments.readAloud.start' );
+
+		// Close the dialog, then open it again.
+		await speaker.trigger( 'click' );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( wrapper.vm.showUnavailable ).toBe( true );
+		expect( global.fetch ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	test( 'shows unavailable and tries again later when the request fails', async () => {
+		global.fetch = jest.fn( () => Promise.reject( new TypeError( 'Failed to fetch' ) ) );
+		await render();
+		const speaker = wrapper.get( 'button' );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( wrapper.vm.isChecking ).toBe( false );
+		expect( wrapper.vm.showUnavailable ).toBe( true );
+
+		await speaker.trigger( 'click' );
+		await speaker.trigger( 'click' );
+		await flushPromises();
+		expect( global.fetch ).toHaveBeenCalledTimes( 2 );
+	} );
+
 	test( 'disables seeking and shows a spinner while the audio is loading', async () => {
 		await render();
 		await wrapper.get( 'button' ).trigger( 'click' );
+		await flushPromises();
 
 		const seekButtons = () => [
 			...document.querySelectorAll( '[aria-label^="readerexperiments-readaloud-seek"]' )

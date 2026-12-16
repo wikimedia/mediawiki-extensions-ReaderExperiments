@@ -114,9 +114,9 @@ class Hooks implements BeforePageDisplayHook {
 		$manifestPath = $isInAudioIndex && $revisionId !== null && $revisionId > 0
 			? $this->audioIndex->getManifestPath( $wikiId, $pageId, $revisionId )
 			: null;
-		// Tell the browser where to find audio and whether this article has up-to-date audio.
-		// Audio availability is cached in the page HTML. New audio becomes available
-		// after the index cache refreshes and the CDN serves an updated page.
+		// Tell the browser where to find audio for this revision.
+		// (T447688) The browser checks whether that audio exists when the reader
+		// clicks the speaker button, so page views make no HTTP requests.
 		$out->addJsConfigVars( 'wgReaderExperimentsReadAloud', [
 			'ttsBaseUri' => AudioIndex::BASE_URL,
 			'audioArticlesUrl' => $this->config->get( 'ReaderExperimentsReadAloudAudioArticlesUrl' ),
