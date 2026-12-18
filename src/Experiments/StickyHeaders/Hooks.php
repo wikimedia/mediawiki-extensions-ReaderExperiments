@@ -21,9 +21,8 @@ namespace MediaWiki\Extension\ReaderExperiments\Experiments\StickyHeaders;
 
 use MediaWiki\Extension\ReaderExperiments\Common\FeatureFlagExperiment;
 use MediaWiki\Extension\TestKitchen\Sdk\ExperimentManager;
-use MediaWiki\MediaWikiServices;
 use MediaWiki\Output\Hook\BeforePageDisplayHook;
-use MediaWiki\Registration\ExtensionRegistry;
+use MediaWiki\Parser\ParserOutputFlags;
 
 class Hooks implements BeforePageDisplayHook {
 	public const EXPERIMENT_NAME = 'sticky-headers';
@@ -71,16 +70,10 @@ class Hooks implements BeforePageDisplayHook {
 			// Mobile section headers use different markup and styles depending on whether
 			// Parsoid or legacy parser is used, so we need to determine how the page was
 			// rendered.
-			$shouldUseParsoid = false;
-			if ( ExtensionRegistry::getInstance()->isLoaded( 'ParserMigration' ) ) {
-				$oracle = MediaWikiServices::getInstance()->getService( 'ParserMigration.Oracle' );
-				$shouldUseParsoid = $oracle->shouldUseParsoid(
-					$context->getUser(),
-					$context->getRequest(),
-					$title
-				);
-			}
-			if ( $shouldUseParsoid ) {
+			$isParsoidContent = $out->getMetadata()->getOutputFlag(
+				ParserOutputFlags::USE_PARSOID
+			);
+			if ( $isParsoidContent ) {
 				// load the ext.readerExperiments/stickyHeaders.parsoid module
 				$out->addModules( 'ext.readerExperiments/stickyHeaders.parsoid' );
 			} else {
